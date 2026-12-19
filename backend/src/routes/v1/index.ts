@@ -9,6 +9,7 @@ import prescriptions from './prescriptions';
 import labReports from './labReports';
 import payments from './payments';
 import notifications from './notifications';
+import departments from './departments';
 import dashboard from './dashboard';
 
 const router = Router();
@@ -23,6 +24,7 @@ router.use('/prescriptions', prescriptions);
 router.use('/lab-reports', labReports);
 router.use('/payments', payments);
 router.use('/notifications', notifications);
+router.use('/departments', departments);
 router.use('/dashboard', dashboard);
 
 export default router;

@@ -3,6 +3,7 @@ import { connectDB } from './config/db';
 import { User } from './models/User';
 import { Patient } from './models/Patient';
 import { Doctor } from './models/Doctor';
+import { Department } from './models/Department';
 
 const seedDemoPassword = process.env.SEED_DEMO_PASSWORD || 'MediflowDemo2026!';
 
@@ -60,6 +61,15 @@ const seed = async () => {
       availableSlots: ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'],
       bio: 'Experienced general physician',
     });
+
+    await Department.deleteMany({});
+    await Department.create([
+      { name: 'General Medicine', description: 'Primary care and general health services', status: 'active', doctorCount: 1 },
+      { name: 'Cardiology', description: 'Heart and cardiovascular care', status: 'active', doctorCount: 1 },
+      { name: 'Neurology', description: 'Brain and nervous system disorders', status: 'active', doctorCount: 0 },
+      { name: 'Pediatrics', description: 'Child and adolescent healthcare', status: 'active', doctorCount: 0 },
+      { name: 'Orthopedics', description: 'Bones, joints and muscles care', status: 'inactive', doctorCount: 0 },
+    ]);
 
     console.log('Seed completed. Created users:', demoUsers.length);
     console.log('Demo password:', seedDemoPassword);
