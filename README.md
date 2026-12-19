@@ -3,7 +3,7 @@
 > Full-stack hospital management SaaS with role-based access control (Admin, Doctor, Patient, Receptionist, Staff), AI-powered medical chat and OCR, JWT authentication, and full CRUD for appointments, patients, doctors, medical records, prescriptions, lab reports, billing, and notifications. Premium enterprise UI redesign across all roles (Linear / Stripe / Vercel inspired).
 
 **Last updated:** 2026-12-19  
-**Status:** Premium UI redesign complete for all 5 roles. Core backend, frontend, and AI service running and tested (backend 34/34, frontend 110/110). Dockerfiles, docker-compose, and GitHub Actions CI/CD present. Git commit `c9c8ab4` done (84 files). All manual-review audit items fixed and verified. All demo-role logins verified. Remaining: AI service needs Python 3.10+ installed separately to run on port 8000.
+**Status:** Premium UI redesign complete for all 5 roles. Core backend, frontend, and AI service running and tested (backend 34/34, frontend 110/110). Dockerfiles, docker-compose, and GitHub Actions CI/CD present. Git commit `c9c8ab4` done (84 files). All manual-review audit items fixed and verified. Department backend feature added (commit `1d7a9b8`). End-to-end role verification: **26/26 pass** across Admin, Doctor, Patient, Receptionist, Staff. All demo-role logins verified. Remaining: AI service needs Python 3.10+ installed separately to run on port 8000.
 
 ---
 
@@ -28,7 +28,7 @@ Projrct 2/
 │   │   ├── config/           # env config, database connection
 │   │   ├── controllers/      # route controllers
 │   │   ├── middleware/       # auth, CORS, rate limit, upload, validate, error
-│   │   ├── models/           # Mongoose schemas (User, Patient, Doctor, Appointment, MedicalRecord, Prescription, LabReport, Payment, Notification, ChatHistory, AuditLog)
+│   │   ├── models/           # Mongoose schemas (User, Patient, Doctor, Department, Appointment, MedicalRecord, Prescription, LabReport, Payment, Notification, ChatHistory, AuditLog)
 │   │   ├── routes/v1/        # API route definitions
 │   │   ├── services/         # business logic (appointmentService, doctorService, patientService, etc.)
 │   │   ├── validators/       # request validation schemas
@@ -337,6 +337,7 @@ Removed unused `Badge` import and unused `Stethoscope` lucide import; added `Bad
 - Frontend TS build errors fixed (8 errors)
 - All list APIs return `items` key matching frontend contract
 - All demo role logins verified (admin, doctor, patient, receptionist, staff)
+- End-to-end role verification **26/26 pass** against live backend (localhost:5000) covering all 5 roles' key functions: dashboard stats, users, patients, doctors, departments, appointments, payments + create department/payment
 - Doctor dashboard/profile/schedule/analytics/messages load real data
 - Receptionist/staff dashboards load real role-specific stats
 - Staff billing/departments load real data
@@ -344,13 +345,15 @@ Removed unused `Badge` import and unused `Stethoscope` lucide import; added `Bad
 - Table renders related-object references as readable names
 - Registration creates linked Patient profile
 - 8 demo accounts seeded in MongoDB
+- 5 departments seeded (General Medicine, Cardiology, Neurology, Pediatrics, Orthopedics)
+- Department CRUD backend (model, service, controller, route, validator) wired under `/api/v1/departments` with RBAC (create/update: admin+staff; delete: admin)
 - Premium UI redesign complete for all 5 roles and all inner pages
 - Dockerfiles, `docker-compose.yml`, GitHub Actions CI/CD workflow present
 - `git init` + initial commit done — commit `f7a9b57` (61 files changed)
 
 ### ⏳ Remaining / Blocked
 - AI service (port 8000): placeholder-only FastAPI endpoints; Python 3.10+ is not installed on this machine — user must install Python separately to run it
-- End-to-end browser test: verify all role pages load with data
+- End-to-end browser test: verify all role pages load with data (API-level verification complete: 26/26 pass via `verify_roles.sh`)
 
 ---
 
