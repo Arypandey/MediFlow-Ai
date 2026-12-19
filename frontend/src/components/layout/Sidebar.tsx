@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { X, LogOut, Menu, Stethoscope, Users, Calendar, FileText, CreditCard, Settings, Shield, Monitor, Activity, BarChart3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogOut, Menu, Stethoscope, Users, Calendar, FileText, CreditCard, Settings, Shield, Monitor, Activity, BarChart3 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 interface NavItem {
@@ -80,69 +80,52 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
 
   return (
     <>
-      <div className={`fixed inset-y-0 left-0 z-30 w-64 bg-card border-r border-border transition-transform duration-300 transform -translate-x-full lg:translate-x-0 ${collapsed ? 'lg:-translate-x-full lg:w-16' : ''}`}>
-        <div className="flex items-center justify-between h-16 px-6 border-b border-border bg-background">
-          {!collapsed && (
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">M</div>
-              <span className="font-bold text-xl text-primaryText tracking-tight">MediFlow</span>
-            </div>
-          )}
-          <button onClick={() => setCollapsed(!collapsed)} className="lg:hidden p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-blue-50">
-            <X className="w-5 h-5" />
+      <div className={`fixed inset-y-0 left-0 z-30 bg-card border-r border-border transition-transform duration-300 transform -translate-x-full lg:translate-x-0 ${collapsed ? 'lg:w-16' : 'lg:w-64'}`}>
+        <div className={`flex items-center justify-between h-16 ${collapsed ? 'px-2' : 'px-3'} border-b border-border bg-background`}>
+          <div className="flex items-center gap-2 min-w-0">
+            <div className={`${collapsed ? 'w-6 h-6 text-base' : 'w-8 h-8 text-lg'} bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0`}>M</div>
+            {!collapsed && <span className="font-bold text-xl text-primaryText tracking-tight truncate max-w-[12rem]">MediFlow</span>}
+          </div>
+          <button
+            type="button"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() => setCollapsed(!collapsed)}
+            className={`text-gray-400 hover:text-gray-600 rounded-lg hover:bg-blue-50 flex-shrink-0 ${collapsed ? 'p-0.5' : 'p-1'}`}
+          >
+            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
         </div>
-        <nav className="mt-4 space-y-1 px-3">
+        <nav className="mt-4 space-y-1 px-2">
           {items.map((item) => {
             const isActive = location.pathname === item.href;
             return (
               <Link
                 key={item.href}
                 to={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`flex items-center gap-3 px-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   isActive
                     ? 'bg-blue-50 text-blue-600 shadow-sm'
                     : 'text-secondaryText hover:bg-blue-50 hover:text-blue-600'
-                } ${collapsed ? 'justify-center px-2' : ''}`}
+                } ${collapsed ? 'justify-center px-1' : ''}`}
               >
-                <span className={`w-8 text-center ${collapsed ? 'hidden' : ''}`}>{item.icon}</span>
-                {!collapsed && <span>{item.label}</span>}
+                <span className={`w-8 text-center flex-shrink-0`}>{item.icon}</span>
+                {!collapsed && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
-          <div className={`mt-8 pt-6 border-t border-border ${collapsed ? 'hidden' : ''}`}>
+          <div className={`mt-8 pt-6 border-t border-border px-2 ${collapsed ? 'hidden' : ''}`}>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+              className="w-full flex items-center gap-3 px-2 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors justify-between"
             >
-              <LogOut className="w-4 h-4" />
-              Logout
+              <div className="flex items-center gap-2 min-w-0">
+                <LogOut className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate">Logout</span>
+              </div>
             </button>
           </div>
         </nav>
       </div>
-      {collapsed && (
-        <div className="fixed inset-y-0 left-0 z-20 w-16 bg-card border-r border-border lg:hidden transition-transform duration-300 transform translate-x-0">
-          <div className="flex items-center justify-center h-16 border-b border-border px-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">M</div>
-          </div>
-          <nav className="mt-4 space-y-1 px-2">
-            {items.map((item) => {
-              const isActive = location.pathname === item.href;
-              return (
-                <button
-                  key={item.href}
-                  onClick={() => navigate(item.href)}
-                  className={`flex flex-col items-center gap-1 px-2 py-3 rounded-lg transition-colors ${isActive ? 'bg-blue-50 text-blue-600' : 'text-secondaryText hover:bg-blue-50'}`}
-                >
-                  <span>{item.icon}</span>
-                  <span className="text-[10px]">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-      )}
       <div
         className={`fixed inset-0 z-40 lg:hidden bg-black/60 transition-opacity duration-300 ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'

@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { doctorApi } from '../../api/services';
-import { appointmentApi } from '../../api/services';
+import { appointmentApi, doctorApi } from '../../api/services';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
 import { Select } from '../../components/Select';
@@ -12,11 +11,18 @@ import { useToast } from '../../components/Toast';
 const schema = z.object({
   doctorId: z.string().min(1, 'Select a doctor'),
   appointmentDate: z.string().min(1, 'Select a date'),
-  startTime: z.string().min(1, 'Select a time'),
+  startTime: z.string().min(1, 'Select a visit time'),
   reason: z.string().min(1, 'Reason is required'),
 });
 
 type FormData = z.infer<typeof schema>;
+
+const formatTimeSlot = (time: string) => {
+  const [hours, minutes] = time.split(':').map(Number);
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) return time;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${period}`;
+};
 
 export const PatientBook: React.FC = () => {
   const [doctors, setDoctors] = useState<any[]>([]);
@@ -25,12 +31,24 @@ export const PatientBook: React.FC = () => {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: { doctorId: '', appointmentDate: '', startTime: '', reason: '' },
+  });
+  const doctorField = register('doctorId');
+  const selectedDoctorId = watch('doctorId');
+  const selectedDoctor = doctors.find((doctor) => (doctor._id || doctor.id) === selectedDoctorId);
+  const availableSlots: string[] = selectedDoctor?.availableSlots || [];
 
   useEffect(() => {
     doctorApi.list()
-      .then((res: any) => setDoctors(res.data.data?.items || res.data.data || []))
+      .then((res: any) => {
+        const data = res.data.data?.items || res.data.data || [];
+        setDoctors(Array.isArray(data) ? data : []);
+      })
       .catch(() => setDoctors([]));
   }, []);
 
@@ -40,7 +58,10 @@ export const PatientBook: React.FC = () => {
       await appointmentApi.create(data);
       toast('success', 'Appointment booked successfully');
     } catch (error: any) {
-      toast('error', error.response?.data?.message || 'Booking failed');
+      const validationMessages = error.response?.data?.errors
+        ?.map((validationError: { msg?: string }) => validationError.msg)
+        .filter(Boolean);
+      toast('error', error.response?.data?.message || validationMessages?.join(', ') || 'Booking failed');
     } finally {
       setLoading(false);
     }
@@ -55,17 +76,34 @@ export const PatientBook: React.FC = () => {
 
       <div className="card p-6 max-w-xl">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <Select label="Doctor" {...register('doctorId')} options={doctors.map((d) => ({ label: d.userId || d.doctorId, value: d._id || d.id }))} error={errors.doctorId?.message} />
+          <Select
+            label="Doctor"
+            {...doctorField}
+            placeholder="Select a doctor"
+            onChange={(event) => {
+              doctorField.onChange(event);
+              setValue('startTime', '');
+            }}
+            options={doctors.map((doctor) => ({
+              label: (typeof doctor.userId === 'object' && doctor.userId?.name) || doctor.doctorId,
+              value: doctor._id || doctor.id,
+            }))}
+            error={errors.doctorId?.message}
+          />
           <Input
             {...register('appointmentDate')}
             type="date"
             label="Appointment Date"
             error={errors.appointmentDate?.message}
           />
-          <Input
+          <Select
+            label="Visit Time"
             {...register('startTime')}
-            type="time"
-            label="Time"
+            placeholder={
+              !selectedDoctor ? 'Select a doctor first' :
+              availableSlots.length ? 'Select a time slot' : 'No slots available'
+            }
+            options={availableSlots.map((time) => ({ label: formatTimeSlot(time), value: time }))}
             error={errors.startTime?.message}
           />
           <Input

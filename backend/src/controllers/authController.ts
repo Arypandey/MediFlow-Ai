@@ -1,11 +1,13 @@
+import crypto from 'crypto';
 import { Request, Response } from 'express';
 import { User } from '../models/User';
+import { Patient } from '../models/Patient';
 import { generateTokens, authenticateUser } from '../services/authService';
 import { AuthRequest } from '../middleware/auth';
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, email, password, role, phone, department, specialization } = req.body;
+    const { name, email, password, phone } = req.body;
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -17,13 +19,34 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       name,
       email,
       password,
-      role,
+      role: 'patient',
       phone,
-      department,
-      specialization,
     });
 
-    const tokens = generateTokens(user._id.toString(), role);
+    // Create the linked Patient profile so appointment booking and patient-owned
+    // routes work for newly registered patient accounts.
+    try {
+      await Patient.create({
+        userId: user._id,
+        patientId: `P${String(user._id).slice(-6).toUpperCase()}`,
+        dateOfBirth: new Date(),
+        gender: 'male',
+        bloodGroup: 'O+',
+        address: '',
+        city: '',
+        state: '',
+        pincode: '00000',
+        emergencyContactName: 'Not provided',
+        emergencyContactPhone: '0000000000',
+        medicalHistory: '',
+        allergies: [],
+      });
+    } catch (patientError: any) {
+      // Non-fatal: account is created even if profile seeding fails.
+      console.error('Patient profile creation failed:', patientError.message);
+    }
+
+    const tokens = generateTokens(user._id.toString(), user.role);
     user.refreshToken = tokens.refreshToken;
     await user.save();
 
@@ -43,7 +66,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     res.status(201).json({
       success: true,
       message: 'Registered successfully',
-      data: { user: { id: user._id, name, email, role }, tokens },
+      data: { user: { id: user._id, name, email, role: user.role }, tokens },
     });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
@@ -97,6 +120,59 @@ export const me = async (req: AuthRequest, res: Response): Promise<void> => {
       return;
     }
     res.json({ success: true, data: { user } });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const forgotPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      // Don't reveal whether the email exists
+      res.json({ success: true, message: 'If an account exists for this email, a reset link has been sent' });
+      return;
+    }
+
+    const resetToken = crypto.randomBytes(32).toString('hex');
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    await user.save();
+
+    // In production, send an email here. For now, return the token so the
+    // frontend demo/dev flow can complete without an SMTP server.
+    res.json({
+      success: true,
+      message: 'Password reset link sent',
+      data: { resetToken, resetPasswordExpires: user.resetPasswordExpires },
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { token, password } = req.body;
+
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: new Date() },
+    });
+
+    if (!user) {
+      res.status(400).json({ success: false, message: 'Invalid or expired reset token' });
+      return;
+    }
+
+    user.password = password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.json({ success: true, message: 'Password reset successful. You can now log in.' });
   } catch (error: any) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -29,7 +29,7 @@ export const PatientMedicalRecords: React.FC = () => {
       <Table
         loading={loading}
         columns={[
-          { key: 'doctorId', header: 'Doctor' },
+          { key: 'doctorId', header: 'Doctor', render: (item: any) => item.doctorId?.doctorId || item.doctorId || '—' },
           { key: 'diagnosis', header: 'Diagnosis' },
           { key: 'treatment', header: 'Treatment' },
           { key: 'followUpDate', header: 'Follow Up' },

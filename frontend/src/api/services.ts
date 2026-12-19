@@ -5,6 +5,8 @@ export const authApi = {
   login: (data: any) => client.post('/auth/login', data),
   logout: () => client.post('/auth/logout'),
   me: () => client.get('/auth/me'),
+  forgotPassword: (data: any) => client.post('/auth/forgot-password', data),
+  resetPassword: (data: any) => client.post('/auth/reset-password', data),
 };
 
 export const userApi = {
@@ -26,6 +28,7 @@ export const patientApi = {
 export const doctorApi = {
   list: (params?: any) => client.get('/doctors', { params }),
   get: (id: string) => client.get(`/doctors/${id}`),
+  me: () => client.get('/doctors/me'),
   create: (data: any) => client.post('/doctors', data),
   update: (id: string, data: any) => client.put(`/doctors/${id}`, data),
   delete: (id: string) => client.delete(`/doctors/${id}`),
@@ -78,6 +81,20 @@ export const notificationApi = {
   delete: (id: string) => client.delete(`/notifications/${id}`),
 };
 
+export const departmentApi = {
+  list: (params?: any) => client.get('/departments', { params }),
+  create: (data: any) => client.post('/departments', data),
+  update: (id: string, data: any) => client.put(`/departments/${id}`, data),
+  delete: (id: string) => client.delete(`/departments/${id}`),
+};
+
+export interface DashboardStatsResponse {
+  success: boolean;
+  data: {
+    stats: Record<string, number>;
+  };
+}
+
 export const dashboardApi = {
-  stats: () => client.get('/dashboard/stats'),
+  stats: () => client.get<DashboardStatsResponse>('/dashboard/stats'),
 };

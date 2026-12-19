@@ -13,18 +13,10 @@ const schema = z.object({
   name: z.string().min(2, 'Name is required'),
   email: z.string().email('Invalid email'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
-  role: z.string().min(1, 'Select a role'),
+  role: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
-
-const ROLES = [
-  { label: 'Admin', value: 'admin' },
-  { label: 'Doctor', value: 'doctor' },
-  { label: 'Patient', value: 'patient' },
-  { label: 'Receptionist', value: 'receptionist' },
-  { label: 'Staff', value: 'staff' },
-];
 
 export const Register: React.FC = () => {
   const navigate = useNavigate();
@@ -109,11 +101,15 @@ export const Register: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-primaryText mb-1">Role</label>
+            <label className="block text-sm font-medium text-primaryText mb-1">Account type</label>
             <Select
               {...reg('role')}
-              options={ROLES}
-              error={errors.role?.message}
+              label="Account type"
+              placeholder="Select account type"
+              options={[
+                { label: 'Patient', value: 'patient' },
+              ]}
+              required
             />
             {errors.role && <p className="mt-1 text-xs text-red-600">{errors.role.message}</p>}
           </div>

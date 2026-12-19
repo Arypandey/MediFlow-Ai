@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import {
   Activity,
   Users,
@@ -66,9 +67,9 @@ export const StatsCard: React.FC<StatsCardProps> = ({ title, value, trend, varia
         )}
       </div>
       {href && (
-        <a href={href} className="mt-4 inline-flex items-center gap-1 text-sm text-primaryText hover:text-blue-600 transition-colors">
+        <Link to={href} className="mt-4 inline-flex items-center gap-1 text-sm text-primaryText hover:text-blue-600 transition-colors">
           View details <span className="w-3 h-3 text-blue-600">→</span>
-        </a>
+        </Link>
       )}
     </div>
   );

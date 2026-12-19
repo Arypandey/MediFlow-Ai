@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { StatsCard } from '../../components/StatsCard';
 import { dashboardApi } from '../../api/services';
 
@@ -8,7 +9,7 @@ export const DoctorDashboard: React.FC = () => {
 
   useEffect(() => {
     dashboardApi.stats()
-      .then((res: any) => setStats(res.data.data))
+      .then((res: any) => setStats(res.data.data.stats))
       .catch(() => setStats({}))
       .finally(() => setLoading(false));
   }, []);
@@ -23,25 +24,25 @@ export const DoctorDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard title="Today's Appointments" value={stats?.todayAppointments || 0} trend="up" variant="primary" href="/doctor/appointments" />
-        <StatsCard title="My Patients" value={stats?.patients || 0} trend="neutral" variant="success" href="/doctor/patients" />
-        <StatsCard title="Pending Prescriptions" value={stats?.pendingPrescriptions || 0} trend="down" variant="warning" href="/doctor/prescriptions" />
-        <StatsCard title="Medical Records" value={stats?.medicalRecords || 0} trend="up" variant="primary" href="/doctor/medical-records" />
+        <StatsCard title="Today's Appointments" value={stats?.todayAppointments ?? 0} trend="up" variant="primary" href="/doctor/appointments" />
+        <StatsCard title="My Patients" value={stats?.totalPatients ?? 0} trend="neutral" variant="success" href="/doctor/patients" />
+        <StatsCard title="Pending Prescriptions" value={stats?.pendingPrescriptions ?? 0} trend="down" variant="warning" href="/doctor/prescriptions" />
+        <StatsCard title="Medical Records" value={stats?.medicalRecords ?? 0} trend="up" variant="primary" href="/doctor/medical-records" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="card p-6">
           <h3 className="text-lg font-semibold text-primaryText mb-4">Quick Actions</h3>
           <div className="space-y-3">
-            <a href="/doctor/appointments" className="block px-4 py-3 border border-border rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors text-sm text-primaryText">
+            <Link to="/doctor/appointments" className="block px-4 py-3 border border-border rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors text-sm text-primaryText">
               View Appointments
-            </a>
-            <a href="/doctor/patients" className="block px-4 py-3 border border-border rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors text-sm text-primaryText">
+            </Link>
+            <Link to="/doctor/patients" className="block px-4 py-3 border border-border rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors text-sm text-primaryText">
               Manage Patients
-            </a>
-            <a href="/doctor/prescriptions" className="block px-4 py-3 border border-border rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors text-sm text-primaryText">
+            </Link>
+            <Link to="/doctor/prescriptions" className="block px-4 py-3 border border-border rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-colors text-sm text-primaryText">
               Write Prescriptions
-            </a>
+            </Link>
           </div>
         </div>
       </div>

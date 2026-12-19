@@ -27,6 +27,5 @@ const paymentSchema = new Schema<IPayment>(
 );
 
 paymentSchema.index({ patientId: 1 });
-paymentSchema.index({ transactionId: 1 }, { unique: true });
 
 export const Payment: Model<IPayment> = mongoose.models.Payment || mongoose.model<IPayment>('Payment', paymentSchema);

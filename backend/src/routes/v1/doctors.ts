@@ -8,6 +8,7 @@ const router = Router();
 
 router.use(authenticate);
 router.get('/', paginationValidator, validate, doctorController.listDoctors);
+router.get('/me', doctorController.getDoctorByUserId);
 router.get('/:id', idValidator, validate, doctorController.getDoctorById);
 router.post('/', authorize('admin', 'staff'), doctorController.createDoctor);
 router.put('/:id', authorize('admin', 'staff'), idValidator, validate, doctorController.updateDoctor);

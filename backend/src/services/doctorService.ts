@@ -1,17 +1,29 @@
 import { Doctor } from '../models/Doctor';
 
 export const doctorService = {
-  listDoctors: async (filter: any = {}, page = 1, limit = 10) => {
+  listDoctors: async (filter: any = {}, page = 1, limit = 10, search = '') => {
     const skip = (page - 1) * limit;
+    const query: any = { ...filter };
+    if (search) {
+      query.$or = [
+        { doctorId: { $regex: search, $options: 'i' } },
+        { department: { $regex: search, $options: 'i' } },
+        { specialization: { $regex: search, $options: 'i' } },
+      ];
+    }
     const [doctors, total] = await Promise.all([
-      Doctor.find(filter).populate('userId', 'name email phone').skip(skip).limit(limit).sort({ createdAt: -1 }),
-      Doctor.countDocuments(filter),
+      Doctor.find(query).populate('userId', 'name email phone').skip(skip).limit(limit).sort({ createdAt: -1 }),
+      Doctor.countDocuments(query),
     ]);
     return { items: doctors, total, page, limit };
   },
 
   getDoctorById: async (id: string) => {
     return Doctor.findById(id).populate('userId', 'name email phone');
+  },
+
+  getDoctorByUserId: async (userId: string) => {
+    return Doctor.findOne({ userId }).populate('userId', 'name email phone');
   },
 
   createDoctor: async (data: any) => {

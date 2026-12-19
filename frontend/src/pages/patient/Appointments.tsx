@@ -37,8 +37,8 @@ export const PatientAppointments: React.FC = () => {
       <Table
         loading={loading}
         columns={[
-          { key: 'doctorId', header: 'Doctor' },
-          { key: 'appointmentDate', header: 'Date' },
+          { key: 'doctorId', header: 'Doctor', render: (item: any) => item.doctorId?.doctorId || item.doctorId || '—' },
+          { key: 'appointmentDate', header: 'Date', render: (item: any) => new Date(item.appointmentDate).toLocaleDateString() },
           { key: 'startTime', header: 'Time' },
           { key: 'status', header: 'Status', render: (item: any) => <Badge variant={STATUS_BADGE[item.status] || 'default'}>{item.status}</Badge> },
           { key: 'reason', header: 'Reason' },

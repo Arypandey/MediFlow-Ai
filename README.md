@@ -1083,3 +1083,97 @@ Tumhare current screenshots ko dekhkar meri salah hai ki coding AI ko ye order f
 Isse AI existing project par sahi tarike se kaam karega aur sirf upar-upar se design change nahi karega.
 
 ---
+issme hai program hai
+Maine frontend/backend khud start karke browser mein check kiya, /health aur frontend dono respond kar rahe the. Manual review mein ye confirmed issues mile hain:
+
+High priority
+Public registration mein role choose karke privileged account ban sakta hai. Registration page par Admin, Doctor, Receptionist, aur Staff options hain; backend bhi request ka role save karta hai. Ye critical access-control bug hai.
+Fix: Public registration ko server par patient role tak limit karein. Baaki roles sirf admin-controlled account creation se assign hon.
+Register.tsx:21 · authValidator.ts:7 · authController.ts:8
+
+Patient aur medical records par ownership checks missing hain. Authenticated users ke liye patient list/detail route khule hain; appointments, medical records, prescriptions aur lab reports ke detail routes bhi sirf login check karte hain. Isse patient information doosre accounts ko expose ho sakti hai.
+Fix: Har route par role aur record ownership/assigned doctor verify karein; patient ko sirf apna record mile.
+patients.ts · appointments.ts · medicalRecords.ts · prescriptions.ts · labReports.ts
+
+User-facing issues
+“Forgot password?” link 404 par jaata hai. Browser mein click karke confirm kiya; /forgot-password route app mein nahi hai.
+Fix: Password-reset page/flow add karein, ya feature ready hone tak link hataayein.
+Login.tsx:92 · App.tsx:66
+
+Auth load hote waqt layout invalid links bana sakta hai. Layout ke andar useAuth() kai alag components mein call hota hai, jisse /auth/me requests duplicate hoti hain. Navbar user load hone se pehle /undefined/dashboard aur /undefined/profile links render kar sakta hai.
+Fix: Ek shared Auth Context/Provider rakhein; auth loading ke dauran navbar/profile menu hide ya disable karein.
+useAuth.ts · Layout.tsx · Navbar.tsx:255
+
+Search 100 records tak hi dekh raha hai. Doctor, patient aur appointment search pehle 100 items laakar browser mein filter karta hai; bade database mein matching result chhoot sakta hai.
+Fix: Server-side search/pagination implement karein.
+Navbar.tsx:106
+
+127.0.0.1 se kholne par CORS error; localhost se page chalta hai.
+Fix: Frontend aur API ke hostnames consistent rakhein, ya CORS_ORIGIN mein dono origins configure karein.
+env.ts:21 · app.ts
+
+Test/build aur startup
+Frontend ke 18 unit-test suites / 107 tests pass; backend ke 26 tests pass. Dono builds bhi pass hue.
+npm test phir bhi 2 suite failures deta hai: Vitest Playwright ke tests/e2e files ko bhi chalane ki koshish karta hai. vitest ko src tests tak limit karein; E2E ko alag npx playwright test se chalayein. Playwright config 5174 use karta hai, jabki Vite default 5173 hai, aur config mein server startup defined nahi.
+vite.config.ts · playwright.config.ts
+Backend start par duplicate MongoDB index warnings aati hain—User, Patient, Doctor, Payment models mein field-level unique aur explicit indexes overlap karte hain. Non-blocking, lekin duplicate index definitions hataani chahiye.
+Browser mein login protected pages tak nahi pahunch saka: local database ne test/demo login ko 401 diya. Isliye admin/doctor/patient ke andar ke screens ka manual visual check nahi ho paaya. Logged-out session mein /auth/me ka 401 expected hai.
+Is audit mein maine source files modify nahi ki. App testing ke liye start kiye frontend/backend servers band kar diye hain.
+
+Haan—admin, doctor, receptionist aur staff pages ko bhi check kiya. Pichli report ke findings ke alawa ye aur issues mile:
+
+Doctor
+Dashboard ke cards galat/zero count dikhayenge. Frontend API ke data.stats ke bajaye data save karta hai; upar se patients aur pendingPrescriptions fields backend bhejta hi nahi. Backend doctor appointments ko User ID se query karta hai, jabki appointment mein Doctor profile ID hoti hai.
+Fix: Frontend/backend stats fields align karein, aur backend pehle logged-in user ka Doctor profile nikaal kar uski ID se counts query kare.
+Doctor Dashboard · dashboardService · Appointment model
+
+Doctor Profile par doosre naam aur fixed numbers hain—“Dr. John Smith”, 124 patients, 45 appointments.
+Fix: Login user/Doctor profile aur API stats se data load karein.
+Doctor Profile
+
+Doctor Schedule aur Analytics abhi implemented nahi hain; pages khud “coming soon” dikhate hain. Messages page bhi filhaal static “No new messages” hai.
+Schedule · Analytics · Messages
+
+Receptionist aur Staff
+Dono dashboards ke counts hard-coded hain, database se nahi aa rahe. Receptionist ko fixed 8/5/3/124, Staff ko 45/6/12 dikhte hain.
+Fix: dashboardApi.stats() se real role-specific stats map karein.
+Receptionist Dashboard · Staff Dashboard
+
+Staff Billing aur Departments pages abhi placeholders hain.
+Staff Billing · Staff Departments
+
+Admin, Patient aur shared tables
+Admin Profile ke counts hamesha 0 hain; Patient Profile ke counts 3/5 hard-coded hain. Admin Dashboard dynamic hai, lekin Profile pages nahi.
+Admin Profile · Patient Profile
+
+Kai tables populated references ko naam ki jagah [object Object] bana sakti hain. Table default rendering String(value) karti hai, lekin Patients/Appointments/Billing/Doctor records mein related user, patient, doctor ya appointment object aata hai. Affected screens mein Admin/Doctor/Receptionist lists shamil hain.
+Fix: In columns ke liye render callback se userId.name, patientId.patientId, doctorId.doctorId jaise readable fields dikhayein.
+Table component · Admin Appointments · Doctor Appointments · Receptionist Patients
+
+Naya Patient account banne par Patient profile record nahi banta. Registration sirf User create karti hai; required Patient details/profile ke liye flow nahi hai. Aise account se appointment booking profile missing hone par fail ho sakti hai.
+Fix: Registration ke baad required Patient profile setup karwayein, aur booking se pehle profile completion enforce karein.
+authController · Patient model
+
+Doctor/receptionist/staff ke protected pages ko valid role accounts ke bina browser mein poori tarah verify nahi kar saka; local test login accept nahi hua. Pichle run ke automated results wahi hain: frontend ke 107 unit tests pass, backend ke 26 pass; Vitest command mein Playwright files include hone se do suite failures hain.
+
+
+The run is mixing test runners and environments, so the output doesn’t establish that the current Medi Flow workspace is failing.
+
+The command starts at C:\Users\user> and discovers tests under Desktop\OmniRoute-release-v3.8.56. Many files show (0 test), while separate node:test output appears between Vitest entries. This points to running the wrong test command or running it from the wrong directory. Run the OmniRoute project’s documented test script from its repository root.
+A definite failure is Windows denying symlink creation: EPERM in check-migration-numbering.test.ts. Enable Windows Developer Mode or use an elevated shell; otherwise, run that test where symlink creation is permitted.
+Some update tests explicitly require Linux. Run them in Linux/WSL/CI rather than treating those failures as cross-platform code defects.
+One failure reports Cannot find package 'node-machine-id'. After running from the repo root, verify dependencies are installed and that package is declared.
+The pasted output ends mid-test, so it doesn’t include a complete final summary; there may be additional failures needing their full error details.
+
+
+isme Mai
+ Admin        │ admin@mediflow.ai        │ │
+├──────────────┼──────────────────────────┼─────────────────────┤
+│ Doctor       │ doctor@mediflow.ai       │ │
+├──────────────┼──────────────────────────┼─────────────────────┤
+│ Patient      │ patient@mediflow.ai      │  │Appoient ,reports,prectionfuntion not workingh
+├──────────────┼──────────────────────────┼─────────────────────┤
+│ Receptionist │ receptionist@mediflow.ai ││payem funtion not workingh
+├──────────────┼──────────────────────────┼─────────────────────┤
+│ Staff        │ staff@mediflow.ai        │  │no function working
+└──────────────┴──────────────────────────┴─────────────────────┘

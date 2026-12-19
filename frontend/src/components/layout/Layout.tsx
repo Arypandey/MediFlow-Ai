@@ -8,7 +8,7 @@ export const Layout: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-      <div className="lg:pl-64 lg:pl-[16rem] min-h-screen pt-16 relative">
+      <div className={`min-h-screen pt-16 relative ${collapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
         <Navbar collapsed={collapsed} setCollapsed={setCollapsed} />
         <main className="p-4 lg:p-6"><Outlet /></main>
       </div>

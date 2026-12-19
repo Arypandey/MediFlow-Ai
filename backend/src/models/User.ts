@@ -16,8 +16,10 @@ export interface IUser extends Document {
   specialization?: string;
   licenseNumber?: string;
   refreshToken?: string;
-  comparePassword(candidate: string): Promise<boolean>;
   lastLoginAt?: Date;
+  resetPasswordToken?: string;
+  resetPasswordExpires?: Date;
+  comparePassword(candidate: string): Promise<boolean>;
 }
 
 const userSchema = new Schema<IUser>(
@@ -34,11 +36,12 @@ const userSchema = new Schema<IUser>(
     licenseNumber: { type: String },
     refreshToken: { type: String },
     lastLoginAt: { type: Date },
+    resetPasswordToken: { type: String },
+    resetPasswordExpires: { type: Date },
   },
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
 
-userSchema.index({ email: 1 });
 userSchema.index({ role: 1 });
 
 userSchema.pre<IUser>('save', async function (next) {

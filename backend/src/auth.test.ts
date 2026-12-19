@@ -7,6 +7,9 @@ import { User } from './models/User';
 import { Patient } from './models/Patient';
 import { Doctor } from './models/Doctor';
 import { Appointment } from './models/Appointment';
+import { MedicalRecord } from './models/MedicalRecord';
+import { Prescription } from './models/Prescription';
+import { LabReport } from './models/LabReport';
 import { disconnectDB } from './config/db';
 
 let mongod: MongoMemoryServer;
@@ -37,8 +40,18 @@ beforeEach(async () => {
   await Patient.deleteMany({});
   await Doctor.deleteMany({});
   await Appointment.deleteMany({});
+  await MedicalRecord.deleteMany({});
+  await Prescription.deleteMany({});
+  await LabReport.deleteMany({});
   accessToken = '';
 });
+
+const createAdminToken = async (email: string) => {
+  const password = 'SecurePass123!';
+  await User.create({ name: 'Admin', email, password, role: 'admin' });
+  const response = await request(app).post('/api/v1/auth/login').send({ email, password });
+  return response.body.data.tokens.accessToken as string;
+};
 
 describe('Health', () => {
   test('GET /health returns ok', async () => {
@@ -61,6 +74,7 @@ describe('Auth — register', () => {
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.user.email).toBe(payload.email);
+    expect(res.body.data.user.role).toBe('patient');
     expect(res.body.data.tokens.accessToken).toBeDefined();
     expect(res.body.data.tokens.refreshToken).toBeDefined();
     accessToken = res.body.data.tokens.accessToken;
@@ -81,6 +95,28 @@ describe('Auth — register', () => {
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
   });
+
+  test('rejects attempts to register a privileged role', async () => {
+    const res = await request(app).post('/api/v1/auth/register').send({
+      ...payload,
+      email: 'privileged-signup@example.com',
+      role: 'admin',
+    });
+
+    expect(res.status).toBe(400);
+    expect(await User.findOne({ email: 'privileged-signup@example.com' })).toBeNull();
+  });
+
+  test('defaults registration to patient when role is omitted', async () => {
+    const res = await request(app).post('/api/v1/auth/register').send({
+      name: payload.name,
+      password: payload.password,
+      email: 'patient-default@example.com',
+    });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.user.role).toBe('patient');
+  });
 });
 
 describe('Auth — login', () => {
@@ -89,7 +125,7 @@ describe('Auth — login', () => {
       name: 'Login User',
       email: 'login@example.com',
       password: 'SecurePass123!',
-      role: 'doctor',
+      role: 'patient',
     });
   });
 
@@ -156,18 +192,109 @@ describe('Auth — logout', () => {
   });
 });
 
+describe('Auth — forgot password', () => {
+  const email = 'forgot@example.com';
+
+  beforeEach(async () => {
+    await request(app).post('/api/v1/auth/register').send({
+      name: 'Forgot User',
+      email,
+      password: 'SecurePass123!',
+      role: 'patient',
+    });
+  });
+
+  test('sends a reset token for an existing email', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/forgot-password')
+      .send({ email });
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.resetToken).toBeDefined();
+    expect(res.body.data.resetPasswordExpires).toBeDefined();
+
+    const user = await User.findOne({ email });
+    expect(user?.resetPasswordToken).toBe(res.body.data.resetToken);
+    expect(user?.resetPasswordExpires).toBeDefined();
+  });
+
+  test('does not reveal whether a nonexistent email exists', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/forgot-password')
+      .send({ email: 'nonexistent@example.com' });
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.message).toContain('account exists');
+  });
+
+  test('rejects invalid email', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/forgot-password')
+      .send({ email: 'not-an-email' });
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+});
+
+describe('Auth — reset password', () => {
+  let resetToken = '';
+
+  beforeEach(async () => {
+    await request(app).post('/api/v1/auth/register').send({
+      name: 'Reset User',
+      email: 'reset@example.com',
+      password: 'SecurePass123!',
+      role: 'patient',
+    });
+
+    const forgot = await request(app)
+      .post('/api/v1/auth/forgot-password')
+      .send({ email: 'reset@example.com' });
+    resetToken = forgot.body.data.resetToken as string;
+  });
+
+  test('resets the password with a valid token', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({ token: resetToken, password: 'NewSecurePass123!' });
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.message).toContain('successful');
+
+    const user = await User.findOne({ email: 'reset@example.com' });
+    expect(user?.resetPasswordToken).toBeUndefined();
+    expect(user?.resetPasswordExpires).toBeUndefined();
+
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'reset@example.com', password: 'NewSecurePass123!' });
+    expect(loginRes.status).toBe(200);
+  });
+
+  test('rejects an invalid token', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({ token: 'invalid-token', password: 'NewSecurePass123!' });
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toContain('Invalid or expired');
+  });
+
+  test('rejects missing fields', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({ token: resetToken });
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+});
+
 describe('Users — CRUD', () => {
   let adminToken = '';
   let userId = '';
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/v1/auth/register').send({
-      name: 'Admin',
-      email: 'admin@example.com',
-      password: 'SecurePass123!',
-      role: 'admin',
-    });
-    adminToken = res.body.data.tokens.accessToken;
+    adminToken = await createAdminToken('admin@example.com');
 
     const created = await request(app)
       .post('/api/v1/users')
@@ -234,13 +361,7 @@ describe('Patients — CRUD', () => {
   let patientId = '';
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/v1/auth/register').send({
-      name: 'Admin',
-      email: 'adm@example.com',
-      password: 'SecurePass123!',
-      role: 'admin',
-    });
-    token = res.body.data.tokens.accessToken;
+    token = await createAdminToken('adm@example.com');
 
     const created = await request(app)
       .post('/api/v1/patients')
@@ -316,13 +437,7 @@ describe('Doctors — CRUD', () => {
   let doctorId = '';
 
   beforeEach(async () => {
-    const res = await request(app).post('/api/v1/auth/register').send({
-      name: 'Admin',
-      email: 'admin2@example.com',
-      password: 'SecurePass123!',
-      role: 'admin',
-    });
-    token = res.body.data.tokens.accessToken;
+    token = await createAdminToken('admin2@example.com');
 
     const created = await request(app)
       .post('/api/v1/doctors')
@@ -368,6 +483,7 @@ describe('Doctors — CRUD', () => {
 describe('Appointments — CRUD', () => {
   let token = '';
   let appointmentId = '';
+  let patientProfileId = '';
 
   beforeEach(async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
@@ -377,6 +493,20 @@ describe('Appointments — CRUD', () => {
       role: 'patient',
     });
     token = res.body.data.tokens.accessToken;
+    const patient = await Patient.create({
+      userId: res.body.data.user.id,
+      patientId: 'PAT-APPT',
+      dateOfBirth: new Date('1990-01-01'),
+      gender: 'other',
+      bloodGroup: 'O+',
+      address: '123 Main St',
+      city: 'City',
+      state: 'State',
+      pincode: '123456',
+      emergencyContactName: 'Emergency Contact',
+      emergencyContactPhone: '9876543210',
+    });
+    patientProfileId = patient.id;
 
     const created = await request(app)
       .post('/api/v1/appointments')
@@ -386,14 +516,20 @@ describe('Appointments — CRUD', () => {
         doctorId: new mongoose.Types.ObjectId().toString(),
         appointmentDate: new Date(Date.now() + 86400000).toISOString(),
         startTime: '09:00',
-        endTime: '09:30',
         status: 'scheduled',
         reason: 'Checkup',
         notes: 'Routine checkup',
         fee: 500,
         paymentStatus: 'pending',
       });
+    expect(created.status).toBe(201);
     appointmentId = created.body.data.appointment.id;
+  });
+
+  test('uses the authenticated patient profile when creating an appointment', async () => {
+    const appointment = await Appointment.findById(appointmentId);
+    expect(appointment?.patientId.toString()).toBe(patientProfileId);
+    expect(appointment?.endTime).toBeUndefined();
   });
 
   test('lists appointments (paginated)', async () => {
@@ -412,6 +548,122 @@ describe('Appointments — CRUD', () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.appointment.reason).toBe('Checkup');
+  });
+});
+
+describe('Patient dashboard data', () => {
+  test('shows only the signed-in patient records and real dashboard counts', async () => {
+    const registered = await request(app).post('/api/v1/auth/register').send({
+      name: 'Current Patient',
+      email: 'current.patient@example.com',
+      password: 'SecurePass123!',
+      role: 'patient',
+    });
+    const token = registered.body.data.tokens.accessToken;
+    const ownPatient = await Patient.create({
+      userId: registered.body.data.user.id,
+      patientId: 'PAT-CURRENT',
+      dateOfBirth: new Date('1990-01-01'),
+      gender: 'other',
+      bloodGroup: 'O+',
+      address: '123 Main St',
+      city: 'City',
+      state: 'State',
+      pincode: '123456',
+      emergencyContactName: 'Emergency Contact',
+      emergencyContactPhone: '9876543210',
+    });
+
+    const otherUser = await User.create({
+      name: 'Other Patient',
+      email: 'other.patient@example.com',
+      password: 'SecurePass123!',
+      role: 'patient',
+    });
+    const otherPatient = await Patient.create({
+      userId: otherUser._id,
+      patientId: 'PAT-OTHER',
+      dateOfBirth: new Date('1990-01-01'),
+      gender: 'other',
+      bloodGroup: 'A+',
+      address: '456 Main St',
+      city: 'City',
+      state: 'State',
+      pincode: '654321',
+      emergencyContactName: 'Emergency Contact',
+      emergencyContactPhone: '9876543210',
+    });
+    const doctor = await Doctor.create({
+      userId: new mongoose.Types.ObjectId(),
+      doctorId: 'DOC-PATIENT-DATA',
+      department: 'General Medicine',
+      specialization: 'General Medicine',
+    });
+    const appointmentDate = new Date(Date.now() + 86400000);
+
+    await Promise.all([
+      Appointment.create({
+        patientId: ownPatient._id,
+        doctorId: doctor._id,
+        appointmentDate,
+        startTime: '09:00',
+        reason: 'Own appointment',
+      }),
+      Appointment.create({
+        patientId: ownPatient._id,
+        doctorId: doctor._id,
+        appointmentDate: new Date(Date.now() - 86400000),
+        startTime: '11:00',
+        reason: 'Own past appointment',
+      }),
+      Appointment.create({
+        patientId: otherPatient._id,
+        doctorId: doctor._id,
+        appointmentDate,
+        startTime: '10:00',
+        reason: 'Other appointment',
+      }),
+      MedicalRecord.create({ patientId: ownPatient._id, doctorId: doctor._id, diagnosis: 'Own diagnosis', treatment: 'Own treatment' }),
+      MedicalRecord.create({ patientId: otherPatient._id, doctorId: doctor._id, diagnosis: 'Other diagnosis', treatment: 'Other treatment' }),
+      Prescription.create({ patientId: ownPatient._id, doctorId: doctor._id, diagnosis: 'Own prescription' }),
+      Prescription.create({ patientId: otherPatient._id, doctorId: doctor._id, diagnosis: 'Other prescription' }),
+      LabReport.create({ patientId: ownPatient._id, doctorId: doctor._id, testName: 'Own lab report' }),
+      LabReport.create({ patientId: otherPatient._id, doctorId: doctor._id, testName: 'Other lab report' }),
+    ]);
+
+    const appointments = await request(app)
+      .get('/api/v1/appointments')
+      .set('Cookie', [`accessToken=${token}`]);
+    const medicalRecords = await request(app)
+      .get('/api/v1/medical-records')
+      .set('Cookie', [`accessToken=${token}`]);
+    const prescriptions = await request(app)
+      .get('/api/v1/prescriptions')
+      .set('Cookie', [`accessToken=${token}`]);
+    const labReports = await request(app)
+      .get('/api/v1/lab-reports')
+      .set('Cookie', [`accessToken=${token}`]);
+    const dashboard = await request(app)
+      .get('/api/v1/dashboard/stats')
+      .set('Cookie', [`accessToken=${token}`]);
+
+    expect(appointments.body.data.total).toBe(2);
+    expect(appointments.body.data.items.map((item: { reason: string }) => item.reason)).toEqual(
+      expect.arrayContaining(['Own appointment', 'Own past appointment'])
+    );
+    expect(medicalRecords.body.data.total).toBe(1);
+    expect(medicalRecords.body.data.items[0].diagnosis).toBe('Own diagnosis');
+    expect(prescriptions.body.data.total).toBe(1);
+    expect(prescriptions.body.data.items[0].diagnosis).toBe('Own prescription');
+    expect(labReports.body.data.total).toBe(1);
+    expect(labReports.body.data.items[0].testName).toBe('Own lab report');
+    expect(dashboard.body.data.stats).toMatchObject({
+      totalAppointments: 2,
+      upcomingAppointments: 1,
+      medicalRecords: 1,
+      prescriptions: 1,
+      labReports: 1,
+    });
   });
 });
 

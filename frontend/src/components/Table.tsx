@@ -29,6 +29,34 @@ export const Table = <T,>({
   const [sort, setSort] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
 
   const paddingMap = { compact: 'px-3 py-2', default: 'px-4 py-3', spacious: 'px-4 py-4' };
+
+// Backend populates references as objects (e.g. { patientId: 'P001', userId: { name } }).
+// Render a readable display value instead of "[object Object]".
+function formatCell(value: any): string {
+  if (value == null) return '—';
+  if (Array.isArray(value)) return value.join(', ');
+  if (typeof value !== 'object') return String(value);
+
+  const displayKeys = ['name', 'patientId', 'doctorId', 'appointmentId', 'userId', 'transactionId'];
+
+  // Prefer a direct string leaf (e.g. { name: 'John' }, { patientId: 'P001' }).
+  for (const key of displayKeys) {
+    if (typeof value[key] === 'string') return value[key];
+  }
+
+  // Recurse one level into nested objects (e.g. a populated appointment whose
+  // patientId is itself { patientId: 'P001' }).
+  for (const key of Object.keys(value)) {
+    const child = value[key];
+    if (child && typeof child === 'object' && !Array.isArray(child)) {
+      for (const leafKey of displayKeys) {
+        if (typeof child[leafKey] === 'string') return child[leafKey];
+      }
+    }
+  }
+
+  return String(value);
+}
   const cellPadding = paddingMap[density];
 
   const handleSort = useCallback(
@@ -87,7 +115,9 @@ export const Table = <T,>({
             <tr key={i} className="hover:bg-blue-50/50 transition-colors">
               {columns.map((col) => (
                 <td key={col.key} className={`${cellPadding} text-sm text-primaryText`}>
-                  {col.render ? col.render(item) : String((item as any)[col.key])}
+                  {col.render
+                    ? col.render(item)
+                    : formatCell((item as any)[col.key])}
                 </td>
               ))}
               {rowActions && (

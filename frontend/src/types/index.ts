@@ -75,7 +75,7 @@ export interface Appointment {
   doctorId: string;
   appointmentDate: string;
   startTime: string;
-  endTime: string;
+  endTime?: string;
   status: string;
   reason: string;
   notes?: string;

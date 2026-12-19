@@ -7,7 +7,7 @@ export interface IAppointment extends Document {
   doctorId: mongoose.Types.ObjectId;
   appointmentDate: Date;
   startTime: string;
-  endTime: string;
+  endTime?: string;
   status: AppointmentStatus;
   reason: string;
   notes: string;
@@ -21,7 +21,7 @@ const appointmentSchema = new Schema<IAppointment>(
     doctorId: { type: Schema.Types.ObjectId, ref: 'Doctor', required: true },
     appointmentDate: { type: Date, required: true },
     startTime: { type: String, required: true },
-    endTime: { type: String, required: true },
+    endTime: { type: String },
     status: { type: String, enum: ['scheduled', 'completed', 'cancelled', 'pending', 'rescheduled'], default: 'scheduled' },
     reason: { type: String, required: true },
     notes: { type: String, default: '' },

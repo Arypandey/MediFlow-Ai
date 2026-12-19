@@ -31,8 +31,6 @@ const doctorSchema = new Schema<IDoctor>(
   { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } }
 );
 
-doctorSchema.index({ doctorId: 1 }, { unique: true });
-doctorSchema.index({ userId: 1 });
 doctorSchema.index({ department: 1 });
 
 export const Doctor: Model<IDoctor> = mongoose.models.Doctor || mongoose.model<IDoctor>('Doctor', doctorSchema);

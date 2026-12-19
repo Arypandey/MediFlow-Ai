@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Input } from '@/components/Input';
@@ -43,5 +44,11 @@ describe('Input', () => {
   it('passes through additional props to input', () => {
     render(<Input id="custom-input" data-testid="custom-input" placeholder="Enter text" />);
     expect(screen.getByTestId('custom-input')).toHaveAttribute('placeholder', 'Enter text');
+  });
+
+  it('forwards refs to the native input', () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<Input ref={ref} id="ref-input" />);
+    expect(ref.current).toBe(screen.getByRole('textbox'));
   });
 });

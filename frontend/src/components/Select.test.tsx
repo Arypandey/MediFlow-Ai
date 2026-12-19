@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { Select } from '@/components/Select';
 
@@ -15,6 +15,11 @@ describe('Select', () => {
     expect(screen.getByText('Option 1')).toBeInTheDocument();
     expect(screen.getByText('Option 2')).toBeInTheDocument();
     expect(screen.getByText('Option 3')).toBeInTheDocument();
+  });
+
+  it('renders a disabled placeholder when provided', () => {
+    render(<Select label="Choose" id="choose-select" placeholder="Select an option" options={options} />);
+    expect(screen.getByRole('option', { name: 'Select an option' })).toBeDisabled();
   });
 
   it('renders label when provided', () => {

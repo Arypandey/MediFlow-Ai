@@ -67,4 +67,31 @@ describe('Table', () => {
     render(<Table columns={columns} data={data} density="compact" />);
     expect(screen.getByText('Alice').closest('td')).toHaveClass('px-3');
   });
+
+  it('renders object cells as readable values instead of [object Object]', () => {
+    const objectColumns = [
+      { key: 'patientId', header: 'Patient' },
+      { key: 'userId', header: 'User' },
+      { key: 'doctorId', header: 'Doctor' },
+    ];
+    const objectData = [
+      { patientId: { patientId: 'P001' }, userId: { name: 'Alice Smith' }, doctorId: { doctorId: 'D001' } },
+      { patientId: { patientId: 'P002' }, userId: { name: 'Bob Jones' }, doctorId: { doctorId: 'D002' } },
+    ];
+    render(<Table columns={objectColumns} data={objectData} />);
+    expect(screen.getByText('P001')).toBeInTheDocument();
+    expect(screen.getByText('Alice Smith')).toBeInTheDocument();
+    expect(screen.getByText('D001')).toBeInTheDocument();
+    expect(screen.getByText('P002')).toBeInTheDocument();
+    expect(screen.getByText('Bob Jones')).toBeInTheDocument();
+    expect(screen.getByText('D002')).toBeInTheDocument();
+    expect(screen.queryByText('[object Object]')).not.toBeInTheDocument();
+  });
+
+  it('renders null object cells as dash', () => {
+    render(
+      <Table columns={[{ key: 'patientId', header: 'Patient' }]} data={[{ patientId: null }]} />,
+    );
+    expect(screen.getByText('—')).toBeInTheDocument();
+  });
 });

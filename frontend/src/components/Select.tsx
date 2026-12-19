@@ -3,12 +3,13 @@ import React from 'react';
 interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   label?: string;
   error?: string;
+  placeholder?: string;
   options: { label: string; value: string | number }[];
   leftIcon?: React.ReactNode;
 }
 
 export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, error, options, leftIcon, className, id, ...props }, ref) => {
+  ({ label, error, placeholder, options, leftIcon, className, id, ...props }, ref) => {
     const selectId = id || props.name;
     return (
       <div className="w-full mb-4">
@@ -32,6 +33,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             className={`w-full px-3 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-card appearance-none ${leftIcon ? 'pl-10' : ''} ${error ? 'border-red-500' : ''} ${className}`}
             {...props}
           >
+            {placeholder && <option value="" disabled>{placeholder}</option>}
             {options.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}

@@ -4,9 +4,10 @@ import { Layout } from './components/layout/Layout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { ForgotPassword } from './pages/ForgotPassword';
 import { NotFound } from './pages/NotFound';
 import { Unauthorized } from './pages/Unauthorized';
-import { useAuth } from './hooks/useAuth';
+import { useAuth, AuthProvider } from './hooks/useAuth';
 
 // Admin
 import { AdminDashboard } from './pages/admin/Dashboard';
@@ -17,6 +18,7 @@ import { AdminAppointments } from './pages/admin/Appointments';
 import { AdminBilling } from './pages/admin/Billing';
 import { AdminUsers } from './pages/admin/Users';
 import { AdminSettings } from './pages/admin/Settings';
+import { AdminProfile } from './pages/admin/Profile';
 
 // Doctor
 import { DoctorDashboard } from './pages/doctor/Dashboard';
@@ -60,10 +62,12 @@ const RoleRedirect: React.FC = () => {
 };
 
 export const App: React.FC = () => (
-  <BrowserRouter>
-    <Routes>
+  <AuthProvider>
+    <BrowserRouter>
+      <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
 
       <Route element={<Layout />}>
@@ -88,6 +92,7 @@ export const App: React.FC = () => (
           <Route path="/admin/billing" element={<AdminBilling />} />
           <Route path="/admin/users" element={<AdminUsers />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
+          <Route path="/admin/profile" element={<AdminProfile />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['doctor']}>
@@ -137,7 +142,8 @@ export const App: React.FC = () => (
 
       <Route path="*" element={<NotFound />} />
     </Routes>
-  </BrowserRouter>
+    </BrowserRouter>
+  </AuthProvider>
 );
 
 export default App;

@@ -37,10 +37,14 @@ export const PatientLabReports: React.FC = () => {
         loading={loading}
         columns={[
           { key: 'testName', header: 'Test Name' },
-          { key: 'doctorId', header: 'Doctor' },
+          { key: 'doctorId', header: 'Doctor', render: (item: any) => item.doctorId?.doctorId || item.doctorId || '—' },
           { key: 'status', header: 'Status', render: (item: any) => <Badge variant={STATUS_BADGE[item.status] || 'default'}>{item.status}</Badge> },
           { key: 'result', header: 'Result' },
-          { key: 'reportUrl', header: 'Report', render: () => <a href="#" className="text-blue-600 hover:underline text-sm">Download</a> },
+          { key: 'reportUrl', header: 'Report', render: (item: any) => item.reportUrl ? (
+            <a href={item.reportUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline text-sm">Download</a>
+          ) : (
+            <span className="text-gray-400 text-sm">—</span>
+          ) },
         ]}
         data={data.items}
         emptyMessage="No lab reports found"
