@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "strict": true,
+    "jsx": "react-jsx",
+    "composite": true
+  },
+  "include": ["vite.config.ts"]
+}

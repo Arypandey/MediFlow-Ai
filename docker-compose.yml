@@ -1,0 +1,77 @@
+# MediFlow — Full-stack Docker Compose
+# Services: mongodb, backend, frontend, ai-service
+#
+# Copy .env.example to .env and fill in real values before production deploy.
+# Never commit real secrets.
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: mediflow-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mediflow_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mediflow
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mediflow-backend
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/mediflow
+      - CORS_ORIGIN=http://localhost:5173
+    networks:
+      - mediflow
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mediflow-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    env_file:
+      - ./frontend/.env
+    environment:
+      - VITE_API_BASE_URL=http://localhost:5000/api/v1
+    networks:
+      - mediflow
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: mediflow-ai-service
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./ai-service/.env
+    environment:
+      - CORS_ORIGINS=http://localhost:5173
+      - PORT=8000
+    networks:
+      - mediflow
+
+networks:
+  mediflow:
+    driver: bridge
+
+volumes:
+  mediflow_mongo_data:
