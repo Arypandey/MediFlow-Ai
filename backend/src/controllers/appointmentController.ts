@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { Patient } from '../models/Patient';
 import { Doctor } from '../models/Doctor';
+import { Payment } from '../models/Payment';
 import { appointmentService } from '../services/appointmentService';
 import { patientService } from '../services/patientService';
 
@@ -79,6 +80,24 @@ export const appointmentController = {
       }
 
       const appointment = await appointmentService.createAppointment(appointmentData);
+
+      // Auto-create a pending payment for the appointment so billing reflects
+      // the patient's admission/visit. Admin can view and mark it paid.
+      try {
+        const doctor = await Doctor.findById(appointmentData.doctorId);
+        await Payment.create({
+          patientId: appointmentData.patientId,
+          appointmentId: appointment._id,
+          amount: doctor?.consultationFee ?? appointmentData.fee ?? 0,
+          type: 'consultation',
+          status: 'pending',
+          transactionId: `TXN-${String(appointment._id).slice(-6).toUpperCase()}`,
+        });
+      } catch (paymentError) {
+        // Non-fatal: appointment is still created even if payment seeding fails.
+        console.error('Payment record creation failed:', paymentError);
+      }
+
       res.status(201).json({ success: true, data: { appointment } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });

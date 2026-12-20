@@ -18,6 +18,13 @@ export const prescriptionController = {
           return;
         }
         filter.patientId = patient._id;
+      } else if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId });
+        if (!doctor) {
+          res.json({ success: true, data: { items: [], total: 0, page, limit } });
+          return;
+        }
+        filter.doctorId = doctor._id;
       }
       const result = await prescriptionService.listPrescriptions(filter, page, limit);
       res.json({ success: true, data: result });

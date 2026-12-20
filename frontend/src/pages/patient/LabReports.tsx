@@ -40,6 +40,8 @@ export const PatientLabReports: React.FC = () => {
           { key: 'doctorId', header: 'Doctor', render: (item: any) => item.doctorId?.doctorId || item.doctorId || '—' },
           { key: 'status', header: 'Status', render: (item: any) => <Badge variant={STATUS_BADGE[item.status] || 'default'}>{item.status}</Badge> },
           { key: 'result', header: 'Result' },
+          { key: 'notes', header: 'Notes', render: (item: any) => item.notes || '—' },
+          { key: 'generatedAt', header: 'Generated', render: (item: any) => item.generatedAt ? new Date(item.generatedAt).toLocaleDateString() : '—' },
           { key: 'reportUrl', header: 'Report', render: (item: any) => item.reportUrl ? (
             <a href={item.reportUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline text-sm">Download</a>
           ) : (

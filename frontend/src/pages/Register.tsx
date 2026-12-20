@@ -107,7 +107,11 @@ export const Register: React.FC = () => {
               label="Account type"
               placeholder="Select account type"
               options={[
+                { label: 'Admin', value: 'admin' },
+                { label: 'Doctor', value: 'doctor' },
                 { label: 'Patient', value: 'patient' },
+                { label: 'Receptionist', value: 'receptionist' },
+                { label: 'Staff', value: 'staff' },
               ]}
               required
             />

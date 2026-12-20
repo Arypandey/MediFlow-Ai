@@ -33,6 +33,7 @@ const roleNav: Record<string, NavItem[]> = {
     { label: 'Patients', href: '/doctor/patients', icon: <Users className="w-5 h-5" />, roles: ['doctor'] },
     { label: 'Medical Records', href: '/doctor/medical-records', icon: <FileText className="w-5 h-5" />, roles: ['doctor'] },
     { label: 'Prescriptions', href: '/doctor/prescriptions', icon: <Activity className="w-5 h-5" />, roles: ['doctor'] },
+    { label: 'Create Prescription', href: '/doctor/prescriptions/create', icon: <FileText className="w-5 h-5" />, roles: ['doctor'] },
     { label: 'Schedule', href: '/doctor/schedule', icon: <Calendar className="w-5 h-5" />, roles: ['doctor'] },
     { label: 'Messages', href: '/doctor/messages', icon: <Activity className="w-5 h-5" />, roles: ['doctor'] },
     { label: 'Analytics', href: '/doctor/analytics', icon: <BarChart3 className="w-5 h-5" />, roles: ['doctor'] },

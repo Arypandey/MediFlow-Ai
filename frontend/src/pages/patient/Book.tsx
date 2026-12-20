@@ -44,7 +44,7 @@ export const PatientBook: React.FC = () => {
   const availableSlots: string[] = selectedDoctor?.availableSlots || [];
 
   useEffect(() => {
-    doctorApi.list()
+    doctorApi.list({ limit: 100 })
       .then((res: any) => {
         const data = res.data.data?.items || res.data.data || [];
         setDoctors(Array.isArray(data) ? data : []);
@@ -84,10 +84,12 @@ export const PatientBook: React.FC = () => {
               doctorField.onChange(event);
               setValue('startTime', '');
             }}
-            options={doctors.map((doctor) => ({
-              label: (typeof doctor.userId === 'object' && doctor.userId?.name) || doctor.doctorId,
-              value: doctor._id || doctor.id,
-            }))}
+            options={doctors.map((doctor) => {
+              const user = doctor.userId;
+              const hasName = user && typeof user === 'object' && !Array.isArray(user) && typeof user.name === 'string';
+              const label = hasName ? user.name : (doctor.doctorId || doctor._id || doctor.id || '');
+              return { label, value: doctor._id || doctor.id };
+            })}
             error={errors.doctorId?.message}
           />
           <Input

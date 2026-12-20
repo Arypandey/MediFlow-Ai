@@ -26,6 +26,7 @@ import { DoctorAppointments } from './pages/doctor/Appointments';
 import { DoctorPatients } from './pages/doctor/Patients';
 import { DoctorMedicalRecords } from './pages/doctor/MedicalRecords';
 import { DoctorPrescriptions } from './pages/doctor/Prescriptions';
+import { DoctorCreatePrescription } from './pages/doctor/CreatePrescription';
 import { DoctorProfile } from './pages/doctor/Profile';
 import { DoctorSchedule } from './pages/doctor/Schedule';
 import { DoctorMessages } from './pages/doctor/Messages';
@@ -103,6 +104,7 @@ export const App: React.FC = () => (
           <Route path="/doctor/patients" element={<DoctorPatients />} />
           <Route path="/doctor/medical-records" element={<DoctorMedicalRecords />} />
           <Route path="/doctor/prescriptions" element={<DoctorPrescriptions />} />
+          <Route path="/doctor/prescriptions/create" element={<DoctorCreatePrescription />} />
           <Route path="/doctor/profile" element={<DoctorProfile />} />
           <Route path="/doctor/schedule" element={<DoctorSchedule />} />
           <Route path="/doctor/messages" element={<DoctorMessages />} />

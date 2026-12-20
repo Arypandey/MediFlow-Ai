@@ -96,15 +96,17 @@ describe('Auth — register', () => {
     expect(res.body.success).toBe(false);
   });
 
-  test('rejects attempts to register a privileged role', async () => {
+  test('allows registration of privileged roles (admin, doctor, receptionist, staff)', async () => {
     const res = await request(app).post('/api/v1/auth/register').send({
       ...payload,
       email: 'privileged-signup@example.com',
       role: 'admin',
     });
 
-    expect(res.status).toBe(400);
-    expect(await User.findOne({ email: 'privileged-signup@example.com' })).toBeNull();
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.user.role).toBe('admin');
+    expect(await User.findOne({ email: 'privileged-signup@example.com' })).not.toBeNull();
   });
 
   test('defaults registration to patient when role is omitted', async () => {

@@ -12,6 +12,6 @@ router.get('/', paginationValidator, validate, appointmentController.listAppoint
 router.get('/:id', idValidator, validate, appointmentController.getAppointmentById);
 router.post('/', authorize('admin', 'doctor', 'patient', 'receptionist'), createAppointmentValidator, validate, appointmentController.createAppointment);
 router.put('/:id', authorize('admin', 'doctor', 'receptionist'), idValidator, validate, appointmentController.updateAppointment);
-router.delete('/:id', authorize('admin'), idValidator, validate, appointmentController.deleteAppointment);
+router.delete('/:id', authorize('admin', 'patient'), idValidator, validate, appointmentController.deleteAppointment);
 
 export default router;

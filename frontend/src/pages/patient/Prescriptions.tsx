@@ -3,6 +3,12 @@ import { prescriptionApi } from '../../api/services';
 import { Table } from '../../components/Table';
 import { Pagination } from '../../components/Pagination';
 import { Breadcrumb } from '../../components/Breadcrumb';
+import { Badge } from '../../components/Badge';
+
+const renderMedicines = (item: any) => {
+  if (!item.medicines || item.medicines.length === 0) return '—';
+  return item.medicines.map((m: any) => `${m.name} · ${m.dosage} · ${m.frequency} · ${m.duration}`).join(', ');
+};
 
 export const PatientPrescriptions: React.FC = () => {
   const [data, setData] = useState<any>({ items: [], total: 0, page: 1, limit: 10 });
@@ -31,8 +37,9 @@ export const PatientPrescriptions: React.FC = () => {
         columns={[
           { key: 'doctorId', header: 'Doctor', render: (item: any) => item.doctorId?.doctorId || item.doctorId || '—' },
           { key: 'diagnosis', header: 'Diagnosis' },
-          { key: 'medicines', header: 'Medicines', render: (item: any) => (item.medicines ? item.medicines.map((m: any) => m.name).join(', ') : '') },
+          { key: 'medicines', header: 'Medicines (Dosage · Frequency · Duration)', render: renderMedicines },
           { key: 'notes', header: 'Notes' },
+          { key: 'issuedAt', header: 'Issued', render: (item: any) => item.issuedAt ? new Date(item.issuedAt).toLocaleDateString() : '—' },
         ]}
         data={data.items}
         emptyMessage="No prescriptions found"

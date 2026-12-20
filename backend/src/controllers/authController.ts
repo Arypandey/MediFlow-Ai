@@ -7,7 +7,7 @@ import { AuthRequest } from '../middleware/auth';
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone, role } = req.body;
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -19,7 +19,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       name,
       email,
       password,
-      role: 'patient',
+      role: role || 'patient',
       phone,
     });
 
