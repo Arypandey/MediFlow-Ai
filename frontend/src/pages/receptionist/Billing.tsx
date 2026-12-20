@@ -57,7 +57,7 @@ export const ReceptionistBilling: React.FC = () => {
         columns={[
           { key: 'patientId', header: 'Patient' },
           { key: 'appointmentId', header: 'Appointment' },
-          { key: 'amount', header: 'Amount ($)', render: (item: any) => `$${item.amount}` },
+          { key: 'amount', header: 'Amount (₹)', render: (item: any) => `₹${item.amount}` },
           { key: 'type', header: 'Type' },
           { key: 'status', header: 'Status', render: (item: any) => <Badge variant={STATUS_BADGE[item.status] || 'default'}>{item.status}</Badge> },
           { key: 'paidAt', header: 'Paid At', render: (item: any) => item.paidAt ? new Date(item.paidAt).toLocaleDateString() : '—' },

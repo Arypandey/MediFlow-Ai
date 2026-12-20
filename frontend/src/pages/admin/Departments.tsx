@@ -76,9 +76,11 @@ export const AdminDepartments: React.FC = () => {
       <Table
         loading={loading}
         columns={[
-          { key: 'department', header: 'Department' },
-          { key: 'specialization', header: 'Specialization' },
-          { key: 'createdAt', header: 'Created' },
+          { key: 'name', header: 'Department' },
+          { key: 'description', header: 'Description' },
+          { key: 'doctorCount', header: 'Doctors' },
+          { key: 'status', header: 'Status', render: (item: any) => <Badge variant={item.status === 'active' ? 'success' : 'default'}>{item.status}</Badge> },
+          { key: 'createdAt', header: 'Created', render: (item: any) => item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—' },
         ]}
         data={data.items}
         emptyMessage="No departments found"
