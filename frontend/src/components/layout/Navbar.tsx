@@ -160,7 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
   };
 
   return (
-    <div className={`fixed top-0 left-0 right-0 h-16 bg-card border-b border-border z-20 flex items-center justify-between px-6 ${collapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
+    <div className={`fixed top-0 left-0 right-0 h-16 bg-card border-b border-border z-[60] flex items-center justify-between px-6 ${collapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
       <div className="flex items-center gap-4">
         <button
           onClick={() => setCollapsed(!collapsed)}
@@ -170,7 +170,7 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
         </button>
         <button
           onClick={() => setMobileSearchOpen((o) => !o)}
-          className="lg:hidden p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-blue-50 transition-colors"
+          className="lg:hidden p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-blue-50 transition-colors z-10"
           aria-label="Search"
         >
           <Search className="w-5 h-5" />
