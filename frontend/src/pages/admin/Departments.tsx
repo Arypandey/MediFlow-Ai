@@ -5,6 +5,7 @@ import { Pagination } from '../../components/Pagination';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { Button } from '../../components/Button';
 import { Modal } from '../../components/Modal';
+import { Badge } from '../../components/Badge';
 import { useToast } from '../../components/Toast';
 
 export const AdminDepartments: React.FC = () => {
