@@ -84,6 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searchStatus, setSearchStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const handleLogout = () => {
     logout();
     setUserMenuOpen(false);
@@ -167,6 +168,13 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
         >
           <Menu className="w-5 h-5" />
         </button>
+        <button
+          onClick={() => setMobileSearchOpen((o) => !o)}
+          className="lg:hidden p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-blue-50 transition-colors"
+          aria-label="Search"
+        >
+          <Search className="w-5 h-5" />
+        </button>
         <div className="relative hidden sm:block flex-1 max-w-md">
           <form
             role="search"
@@ -216,6 +224,60 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
             </div>
           )}
         </div>
+        {mobileSearchOpen && (
+          <div className="lg:hidden relative flex-1 max-w-md">
+            <form
+              role="search"
+              onSubmit={(event) => void handleSearch(event)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  setMobileSearchOpen(false);
+                  setSearchOpen(false);
+                }
+              }}
+            >
+              <button type="submit" aria-label="Search" className="absolute left-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-blue-600">
+                <Search className="w-4 h-4" />
+              </button>
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(event) => {
+                  setSearchTerm(event.target.value);
+                  setSearchStatus('idle');
+                  setSearchResults([]);
+                  setSearchOpen(false);
+                }}
+                onFocus={() => {
+                  if (searchStatus !== 'idle') setSearchOpen(true);
+                }}
+                placeholder="Search patients, doctors, appointments..."
+                aria-label="Search patients, doctors, and appointments"
+                className="pl-9 pr-3 py-1.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-full"
+              />
+            </form>
+            {searchOpen && (
+              <div className="absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-card shadow-xl">
+                {searchStatus === 'loading' && <p role="status" className="px-4 py-3 text-sm text-secondaryText">Searching...</p>}
+                {searchStatus === 'error' && <p role="alert" className="px-4 py-3 text-sm text-red-600">Search failed. Please try again.</p>}
+                {searchStatus === 'success' && searchResults.length === 0 && (
+                  <p className="px-4 py-3 text-sm text-secondaryText">No matching records found.</p>
+                )}
+                {searchStatus === 'success' && searchResults.map((result) => (
+                  <Link
+                    key={`${result.type}-${result.title}-${result.description}`}
+                    to={result.href}
+                    onClick={() => setSearchOpen(false)}
+                    className="block border-b border-border px-4 py-3 last:border-0 hover:bg-blue-50"
+                  >
+                    <span className="block text-sm font-medium text-primaryText">{result.title}</span>
+                    <span className="block text-xs text-secondaryText">{result.type} · {result.description}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-3">
         <div className="relative group">
