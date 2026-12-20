@@ -160,11 +160,11 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
   };
 
   return (
-    <div className={`fixed top-0 left-0 right-0 h-16 bg-card border-b border-border z-[60] flex items-center justify-between px-6 ${collapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
-      <div className="flex items-center gap-4">
+    <div className={`fixed top-0 left-0 right-0 h-16 bg-card border-b border-border z-50 flex items-center justify-between px-6 ${collapsed ? 'lg:pl-16' : 'lg:pl-64'}`}>
+      <div className="flex items-center gap-2">
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="lg:hidden p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-blue-50 transition-colors"
+          className="lg:hidden p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-blue-50 transition-colors z-10"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -225,7 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({ collapsed, setCollapsed }) => {
           )}
         </div>
         {mobileSearchOpen && (
-          <div className="lg:hidden relative flex-1 max-w-md">
+          <div className="lg:hidden fixed top-16 left-0 right-0 z-50 px-6">
             <form
               role="search"
               onSubmit={(event) => void handleSearch(event)}
