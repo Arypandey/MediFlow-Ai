@@ -7,8 +7,8 @@ import { idValidator, paginationValidator } from '../../validators/commonValidat
 const router = Router();
 
 router.use(authenticate);
-router.get('/', paginationValidator, validate, paymentController.listPayments);
-router.get('/:id', idValidator, validate, paymentController.getPaymentById);
+router.get('/', authorize('admin', 'receptionist', 'staff', 'patient'), paginationValidator, validate, paymentController.listPayments);
+router.get('/:id', authorize('admin', 'receptionist', 'staff', 'patient'), idValidator, validate, paymentController.getPaymentById);
 router.post('/', authorize('admin', 'receptionist', 'staff'), paymentController.createPayment);
 router.put('/:id', authorize('admin', 'receptionist', 'staff'), idValidator, validate, paymentController.updatePayment);
 router.delete('/:id', authorize('admin'), idValidator, validate, paymentController.deletePayment);

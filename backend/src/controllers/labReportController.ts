@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { Doctor } from '../models/Doctor';
 import { labReportService } from '../services/labReportService';
@@ -18,6 +18,13 @@ export const labReportController = {
           return;
         }
         filter.patientId = patient._id;
+      } else if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.json({ success: true, data: { items: [], total: 0, page, limit } });
+          return;
+        }
+        filter.doctorId = doctor._id;
       }
       const result = await labReportService.listLabReports(filter, page, limit);
       res.json({ success: true, data: result });
@@ -60,9 +67,18 @@ export const labReportController = {
     }
   },
 
-  createLabReport: async (req: Request, res: Response) => {
+  createLabReport: async (req: AuthRequest, res: Response) => {
     try {
-      const report = await labReportService.createLabReport(req.body);
+      const reportData = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.status(400).json({ success: false, message: 'Doctor profile not found' });
+          return;
+        }
+        reportData.doctorId = doctor._id;
+      }
+      const report = await labReportService.createLabReport(reportData);
       res.status(201).json({ success: true, data: { report } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
@@ -97,7 +113,12 @@ export const labReportController = {
         }
       }
 
-      const updatedReport = await labReportService.updateLabReport(req.params.id, req.body);
+      const updates = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        delete updates.patientId;
+        delete updates.doctorId;
+      }
+      const updatedReport = await labReportService.updateLabReport(req.params.id, updates);
       res.json({ success: true, data: { report: updatedReport } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });

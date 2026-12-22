@@ -98,3 +98,32 @@ export interface DashboardStatsResponse {
 export const dashboardApi = {
   stats: () => client.get<DashboardStatsResponse>('/dashboard/stats'),
 };
+
+export interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  timestamp?: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  intent?: string;
+  confidence?: number;
+  success?: boolean;
+}
+
+export interface ChatConversation {
+  message: string;
+  response: string;
+  timestamp: string;
+}
+
+export const chatApi = {
+  send: (message: string, history?: ChatMessage[], context?: string) =>
+    client.post<ChatResponse>('/chat', { message, history, context }),
+
+  history: (params?: { page?: number; limit?: number }) =>
+    client.get<{ conversations: ChatConversation[], pagination: any }>('/chat/history', { params }),
+
+  clear: () => client.delete('/chat/history'),
+};

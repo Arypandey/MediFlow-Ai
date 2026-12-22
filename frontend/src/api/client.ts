@@ -1,4 +1,4 @@
-/// <reference types="vite/client" />
+
 
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 

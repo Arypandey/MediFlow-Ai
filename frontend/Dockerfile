@@ -1,5 +1,3 @@
-# MediFlow Frontend — Dockerfile (multi-stage)
-# Build stage: install deps + compile TypeScript + build Vite
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -7,7 +5,6 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# Run stage: serve static files with nginx
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 80

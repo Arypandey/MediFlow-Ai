@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, LogOut, Menu, Stethoscope, Users, Calendar, FileText, CreditCard, Settings, Shield, Monitor, Activity, BarChart3 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
@@ -45,12 +45,14 @@ const roleNav: Record<string, NavItem[]> = {
     { label: 'Medical Records', href: '/patient/medical-records', icon: <FileText className="w-5 h-5" />, roles: ['patient'] },
     { label: 'Prescriptions', href: '/patient/prescriptions', icon: <Activity className="w-5 h-5" />, roles: ['patient'] },
     { label: 'Lab Reports', href: '/patient/lab-reports', icon: <FileText className="w-5 h-5" />, roles: ['patient'] },
+    { label: 'AI Assistant', href: '/patient/assistant', icon: <Activity className="w-5 h-5" />, roles: ['patient'] },
   ],
   receptionist: [
     { label: 'Dashboard', href: '/receptionist/dashboard', icon: <Monitor className="w-5 h-5" />, roles: ['receptionist'] },
     { label: 'Appointments', href: '/receptionist/appointments', icon: <Calendar className="w-5 h-5" />, roles: ['receptionist'] },
     { label: 'Patients', href: '/receptionist/patients', icon: <Users className="w-5 h-5" />, roles: ['receptionist'] },
     { label: 'Billing', href: '/receptionist/billing', icon: <CreditCard className="w-5 h-5" />, roles: ['receptionist'] },
+    { label: 'AI Assistant', href: '/receptionist/assistant', icon: <Activity className="w-5 h-5" />, roles: ['receptionist'] },
   ],
   staff: [
     { label: 'Dashboard', href: '/staff/dashboard', icon: <Monitor className="w-5 h-5" />, roles: ['staff'] },
@@ -63,15 +65,16 @@ const roleNav: Record<string, NavItem[]> = {
 interface SidebarProps {
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
+  mobileOpen: boolean;
+  setMobileOpen: (v: boolean) => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const role = user?.role || '';
   const items = roleNav[role] || [];
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -81,7 +84,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
 
   return (
     <>
-      <div className={`fixed inset-y-0 left-0 z-30 bg-card border-r border-border transition-transform duration-300 transform -translate-x-full lg:translate-x-0 ${collapsed ? 'lg:w-16' : 'lg:w-64'}`}>
+      <div
+        id="primary-navigation"
+        className={`fixed inset-y-0 left-0 z-40 lg:z-30 bg-card border-r border-border transition-transform duration-300 transform ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        } lg:translate-x-0 ${collapsed ? 'lg:w-16' : 'lg:w-64'}`}
+      >
         <div className={`flex items-center justify-between h-16 ${collapsed ? 'px-2' : 'px-3'} border-b border-border bg-background`}>
           <div className="flex items-center gap-2 min-w-0">
             <div className={`${collapsed ? 'w-6 h-6 text-base' : 'w-8 h-8 text-lg'} bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold flex-shrink-0`}>M</div>
@@ -96,13 +104,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-5 h-5" />}
           </button>
         </div>
-        <nav className="mt-4 space-y-1 px-2">
+        <nav aria-label="Primary navigation" className="mt-4 space-y-1 px-2">
           {items.map((item) => {
             const isActive = location.pathname === item.href;
             return (
               <Link
                 key={item.href}
                 to={item.href}
+                onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 px-2 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   isActive
                     ? 'bg-blue-50 text-blue-600 shadow-sm'
@@ -128,15 +137,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed, setCollapsed }) => 
         </nav>
       </div>
       <div
-        className={`fixed inset-0 z-40 lg:hidden bg-black/60 transition-opacity duration-300 ${
+        className={`fixed inset-0 z-30 lg:hidden bg-black/60 transition-opacity duration-300 ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={() => setMobileOpen(false)}
       />
       <button
-        onClick={() => setMobileOpen((o) => !o)}
+        onClick={() => setMobileOpen(!mobileOpen)}
         className="lg:hidden fixed bottom-4 left-4 z-50 w-14 h-14 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg hover:bg-blue-700 transition-colors"
-        aria-label="Open menu"
+        aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+        aria-expanded={mobileOpen}
+        aria-controls="primary-navigation"
       >
         <Menu className="w-6 h-6" />
       </button>

@@ -3,7 +3,6 @@ import { prescriptionApi } from '../../api/services';
 import { Table } from '../../components/Table';
 import { Pagination } from '../../components/Pagination';
 import { Breadcrumb } from '../../components/Breadcrumb';
-import { Badge } from '../../components/Badge';
 
 const renderMedicines = (item: any) => {
   if (!item.medicines || item.medicines.length === 0) return '—';

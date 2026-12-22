@@ -7,8 +7,8 @@ import { idValidator, paginationValidator } from '../../validators/commonValidat
 const router = Router();
 
 router.use(authenticate);
-router.get('/', paginationValidator, validate, labReportController.listLabReports);
-router.get('/:id', idValidator, validate, labReportController.getLabReportById);
+router.get('/', authorize('admin', 'doctor', 'patient'), paginationValidator, validate, labReportController.listLabReports);
+router.get('/:id', authorize('admin', 'doctor', 'patient'), idValidator, validate, labReportController.getLabReportById);
 router.post('/', authorize('admin', 'doctor'), labReportController.createLabReport);
 router.put('/:id', authorize('admin', 'doctor'), idValidator, validate, labReportController.updateLabReport);
 router.delete('/:id', authorize('admin'), idValidator, validate, labReportController.deleteLabReport);

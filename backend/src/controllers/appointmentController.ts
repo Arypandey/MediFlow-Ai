@@ -29,6 +29,13 @@ export const appointmentController = {
           return;
         }
         filter.patientId = patient._id;
+      } else if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.json({ success: true, data: { items: [], total: 0, page, limit } });
+          return;
+        }
+        filter.doctorId = doctor._id;
       } else if (req.query.patientId) {
         filter.patientId = req.query.patientId;
       }
@@ -69,7 +76,7 @@ export const appointmentController = {
 
   createAppointment: async (req: AuthRequest, res: Response) => {
     try {
-      const appointmentData = { ...req.body };
+      const { bloodGroup, medicalHistory, allergies, ...appointmentData } = req.body;
       if (req.user?.role === 'patient') {
         const patient = await Patient.findOne({ userId: req.userId });
         if (!patient) {
@@ -77,12 +84,52 @@ export const appointmentController = {
           return;
         }
         appointmentData.patientId = patient._id;
+        let patientChanged = false;
+        if (bloodGroup) {
+          patient.bloodGroup = bloodGroup;
+          patientChanged = true;
+        }
+        if (typeof medicalHistory === 'string' && medicalHistory.trim()) {
+          const existingEntries = patient.medicalHistory
+            .split(/\r?\n/)
+            .map((entry) => entry.trim())
+            .filter(Boolean);
+          const incomingEntries = medicalHistory
+            .split(/\r?\n/)
+            .map((entry: string) => entry.trim())
+            .filter(Boolean);
+          for (const entry of incomingEntries) {
+            if (!existingEntries.some((existing) => existing.toLowerCase() === entry.toLowerCase())) {
+              existingEntries.push(entry);
+              patientChanged = true;
+            }
+          }
+          patient.medicalHistory = existingEntries.join('\n');
+        }
+        if (typeof allergies === 'string' && allergies.trim()) {
+          const existingAllergies = patient.allergies;
+          for (const allergy of allergies.split(/[,\n;]+/).map((value: string) => value.trim()).filter(Boolean)) {
+            if (!existingAllergies.some((existing) => existing.toLowerCase() === allergy.toLowerCase())) {
+              existingAllergies.push(allergy);
+              patientChanged = true;
+            }
+          }
+        }
+        if (patientChanged) {
+          await patient.save();
+        }
+      } else if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.status(400).json({ success: false, message: 'Doctor profile not found' });
+          return;
+        }
+        appointmentData.doctorId = doctor._id;
       }
-
       const appointment = await appointmentService.createAppointment(appointmentData);
 
-      // Auto-create a pending payment for the appointment so billing reflects
-      // the patient's admission/visit. Admin can view and mark it paid.
+
+
       try {
         const doctor = await Doctor.findById(appointmentData.doctorId);
         await Payment.create({
@@ -94,7 +141,7 @@ export const appointmentController = {
           transactionId: `TXN-${String(appointment._id).slice(-6).toUpperCase()}`,
         });
       } catch (paymentError) {
-        // Non-fatal: appointment is still created even if payment seeding fails.
+
         console.error('Payment record creation failed:', paymentError);
       }
 
@@ -126,7 +173,12 @@ export const appointmentController = {
         }
       }
 
-      const updatedAppointment = await appointmentService.updateAppointment(req.params.id, req.body);
+      const updates = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        delete updates.patientId;
+        delete updates.doctorId;
+      }
+      const updatedAppointment = await appointmentService.updateAppointment(req.params.id, updates);
       res.json({ success: true, data: { appointment: updatedAppointment } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });

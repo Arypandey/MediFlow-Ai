@@ -1,14 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-test('debug page load', async ({ page }) => {
-  await page.goto('http://localhost:5174/login');
-  await page.waitForTimeout(2000);
-  console.log('URL:', page.url());
-  console.log('Title:', await page.title());
-  const body = await page.locator('body').innerHTML();
-  console.log('Body length:', body.length);
-  console.log('Body:', body.substring(0, 500));
-  const inputs = await page.locator('input').count();
-  console.log('Input count:', inputs);
-  await page.screenshot({ path: 'debug-login.png', fullPage: true });
+test('login page displays its accessible fields', async ({ page }) => {
+  await page.goto('/login');
+
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Password' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });

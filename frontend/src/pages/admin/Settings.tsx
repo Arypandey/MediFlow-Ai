@@ -11,7 +11,7 @@ export const AdminSettings: React.FC = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      // Simulate saving settings (wire to settings API when available)
+
       await new Promise((resolve) => setTimeout(resolve, 800));
       toast('success', 'Settings saved successfully');
     } catch {

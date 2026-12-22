@@ -14,7 +14,7 @@ import os
 
 app = FastAPI(title="MediFlow AI Service", version="1.0.0")
 
-# CORS — allow the frontend to call this service
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","),
@@ -32,7 +32,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     history: Optional[List[ChatMessage]] = None
-    context: Optional[str] = None  # e.g. "patient", "doctor", "receptionist"
+    context: Optional[str] = None
 
 
 class ChatResponse(BaseModel):
@@ -65,11 +65,11 @@ async def chat(req: ChatRequest) -> ChatResponse:
     if not message:
         raise HTTPException(status_code=400, detail="Message is required")
 
-    # TODO: Wire up a real LLM here. Example hooks:
-    # - openai.ChatCompletion.create(...)  # when OPENAI_API_KEY is set
-    # - anthropic.Anthropic().messages.create(...)  # when ANTHROPIC_API_KEY is set
-    #
-    # For now return a safe, deterministic placeholder response.
+
+
+
+
+
     reply = (
         "I'm your MediFlow AI assistant. I can help you with appointment-related "
         "questions, medical record summaries, and general hospital information. "
@@ -107,8 +107,8 @@ async def ocr(file: UploadFile = File(...)) -> OCRResponse:
             detail=f"Unsupported file type: {file.content_type}",
         )
 
-    # TODO: Wire up a real OCR engine here.
-    # Extract `await file.read()` and run it through your OCR provider.
+
+
     return OCRResponse(
         text="",
         confidence=None,

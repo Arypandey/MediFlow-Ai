@@ -25,7 +25,7 @@ export const paymentService = {
   },
 
   updatePayment: async (id: string, data: any) => {
-    // When a payment is marked paid, record the paid timestamp.
+
     if (data.status === 'paid' && !data.paidAt) {
       data.paidAt = new Date();
     }

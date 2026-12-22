@@ -11,6 +11,7 @@ import payments from './payments';
 import notifications from './notifications';
 import departments from './departments';
 import dashboard from './dashboard';
+import chat from './chat';
 
 const router = Router();
 
@@ -26,5 +27,6 @@ router.use('/payments', payments);
 router.use('/notifications', notifications);
 router.use('/departments', departments);
 router.use('/dashboard', dashboard);
+router.use('/chat', chat);
 
 export default router;

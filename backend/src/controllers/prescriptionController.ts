@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
 import { Doctor } from '../models/Doctor';
 import { prescriptionService } from '../services/prescriptionService';
@@ -67,9 +67,18 @@ export const prescriptionController = {
     }
   },
 
-  createPrescription: async (req: Request, res: Response) => {
+  createPrescription: async (req: AuthRequest, res: Response) => {
     try {
-      const prescription = await prescriptionService.createPrescription(req.body);
+      const prescriptionData = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.status(400).json({ success: false, message: 'Doctor profile not found' });
+          return;
+        }
+        prescriptionData.doctorId = doctor._id;
+      }
+      const prescription = await prescriptionService.createPrescription(prescriptionData);
       res.status(201).json({ success: true, data: { prescription } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
@@ -104,7 +113,12 @@ export const prescriptionController = {
         }
       }
 
-      const updatedPrescription = await prescriptionService.updatePrescription(req.params.id, req.body);
+      const updates = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        delete updates.patientId;
+        delete updates.doctorId;
+      }
+      const updatedPrescription = await prescriptionService.updatePrescription(req.params.id, updates);
       res.json({ success: true, data: { prescription: updatedPrescription } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });

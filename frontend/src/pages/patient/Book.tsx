@@ -8,11 +8,16 @@ import { Input } from '../../components/Input';
 import { Select } from '../../components/Select';
 import { useToast } from '../../components/Toast';
 
+const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
+
 const schema = z.object({
   doctorId: z.string().min(1, 'Select a doctor'),
   appointmentDate: z.string().min(1, 'Select a date'),
   startTime: z.string().min(1, 'Select a visit time'),
   reason: z.string().min(1, 'Reason is required'),
+  bloodGroup: z.union([z.enum(bloodGroups), z.literal('')]).optional(),
+  medicalHistory: z.string().max(2000, 'Medical history must be 2000 characters or fewer').optional(),
+  allergies: z.string().max(500, 'Allergies must be 500 characters or fewer').optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -36,7 +41,15 @@ export const PatientBook: React.FC = () => {
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { doctorId: '', appointmentDate: '', startTime: '', reason: '' },
+    defaultValues: {
+      doctorId: '',
+      appointmentDate: '',
+      startTime: '',
+      reason: '',
+      bloodGroup: '',
+      medicalHistory: '',
+      allergies: '',
+    },
   });
   const doctorField = register('doctorId');
   const selectedDoctorId = watch('doctorId');
@@ -55,7 +68,13 @@ export const PatientBook: React.FC = () => {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      await appointmentApi.create(data);
+      const { bloodGroup, medicalHistory, allergies, ...bookingData } = data;
+      await appointmentApi.create({
+        ...bookingData,
+        ...(bloodGroup ? { bloodGroup } : {}),
+        ...(medicalHistory?.trim() ? { medicalHistory: medicalHistory.trim() } : {}),
+        ...(allergies?.trim() ? { allergies: allergies.trim() } : {}),
+      });
       toast('success', 'Appointment booked successfully');
     } catch (error: any) {
       const validationMessages = error.response?.data?.errors
@@ -108,12 +127,50 @@ export const PatientBook: React.FC = () => {
             options={availableSlots.map((time) => ({ label: formatTimeSlot(time), value: time }))}
             error={errors.startTime?.message}
           />
+          {selectedDoctor && availableSlots.length === 0 && (
+            <p className="-mt-3 text-sm text-amber-700" role="status">
+              This doctor has no appointment times configured. Please choose another doctor or contact reception.
+            </p>
+          )}
           <Input
             {...register('reason')}
             label="Reason for Visit"
             placeholder="e.g. General checkup"
             error={errors.reason?.message}
           />
+          <div>
+            <label htmlFor="medicalHistory" className="block text-sm font-medium text-primaryText mb-1.5">
+              Previous Medical History (optional)
+            </label>
+            <textarea
+              id="medicalHistory"
+              {...register('medicalHistory')}
+              rows={3}
+              maxLength={2000}
+              placeholder="Previous conditions, treatments, or surgeries"
+              className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-invalid={Boolean(errors.medicalHistory)}
+            />
+            {errors.medicalHistory && <p className="mt-1.5 text-xs text-red-600">{errors.medicalHistory.message}</p>}
+          </div>
+          <Input
+            {...register('allergies')}
+            label="Known Allergies (optional)"
+            placeholder="e.g. penicillin, peanuts"
+            helperText="Separate multiple allergies with commas."
+            error={errors.allergies?.message}
+          />
+          <div>
+            <Select
+              label="Blood Group (optional)"
+              {...register('bloodGroup')}
+              placeholder="Keep current blood group"
+              options={bloodGroups.map((bloodGroup) => ({ label: bloodGroup, value: bloodGroup }))}
+            />
+          </div>
+          <p className="text-xs text-secondaryText -mt-3">
+            Medical history, allergies, and blood group are saved to your patient profile; existing details are preserved.
+          </p>
           <Button type="submit" variant="primary" className="w-full" loading={loading}>
             Book Appointment
           </Button>

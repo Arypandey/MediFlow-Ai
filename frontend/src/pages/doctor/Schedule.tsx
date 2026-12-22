@@ -3,7 +3,15 @@ import { Breadcrumb } from '../../components/Breadcrumb';
 import { StatsCard } from '../../components/StatsCard';
 import { doctorApi } from '../../api/services';
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DAYS = [
+  { label: 'Monday', value: 'Mon' },
+  { label: 'Tuesday', value: 'Tue' },
+  { label: 'Wednesday', value: 'Wed' },
+  { label: 'Thursday', value: 'Thu' },
+  { label: 'Friday', value: 'Fri' },
+  { label: 'Saturday', value: 'Sat' },
+  { label: 'Sunday', value: 'Sun' },
+];
 
 export const DoctorSchedule: React.FC = () => {
   const [doctor, setDoctor] = useState<{ doctorId?: string; department?: string; specialization?: string; status?: string; availableDays?: string[]; availableSlots?: string[] } | null>(null);
@@ -68,11 +76,11 @@ export const DoctorSchedule: React.FC = () => {
                 </thead>
                 <tbody>
                   {DAYS.map((day) => {
-                    const isAvailable = availableDays.includes(day);
+                    const isAvailable = availableDays.includes(day.value) || availableDays.includes(day.label);
                     return (
-                      <tr key={day} className="border-b border-border/50 hover:bg-blue-50 transition-colors">
+                      <tr key={day.value} className="border-b border-border/50 hover:bg-blue-50 transition-colors">
                         <td className="py-3 text-sm text-primaryText">
-                          {isAvailable ? day : <span className="text-secondaryText">{day}</span>}
+                          {isAvailable ? day.label : <span className="text-secondaryText">{day.label}</span>}
                         </td>
                         <td className="py-3 text-sm">
                           {isAvailable
@@ -86,7 +94,7 @@ export const DoctorSchedule: React.FC = () => {
               </table>
             </div>
             {!availableDays.length && (
-              <p className="mt-3 text-sm text-secondaryText">No availability days configured. Update your doctor profile to set your schedule.</p>
+              <p className="mt-3 text-sm text-secondaryText">No availability days configured. Ask an administrator to set your schedule.</p>
             )}
           </div>
 

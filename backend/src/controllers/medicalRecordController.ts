@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
+import { Appointment } from '../models/Appointment';
 import { Doctor } from '../models/Doctor';
 import { medicalRecordService } from '../services/medicalRecordService';
 import { patientService } from '../services/patientService';
@@ -11,6 +12,8 @@ export const medicalRecordController = {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 10;
       const filter: any = {};
+      if (req.query.appointmentId) filter.appointmentId = req.query.appointmentId;
+      if (req.query.patientId) filter.patientId = req.query.patientId;
       if (req.user?.role === 'patient') {
         const patient = await patientService.getPatientByUserId(req.userId || '');
         if (!patient) {
@@ -18,6 +21,13 @@ export const medicalRecordController = {
           return;
         }
         filter.patientId = patient._id;
+      } else if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.json({ success: true, data: { items: [], total: 0, page, limit } });
+          return;
+        }
+        filter.doctorId = doctor._id;
       }
       const result = await medicalRecordService.listMedicalRecords(filter, page, limit);
       res.json({ success: true, data: result });
@@ -60,9 +70,31 @@ export const medicalRecordController = {
     }
   },
 
-  createMedicalRecord: async (req: Request, res: Response) => {
+  createMedicalRecord: async (req: AuthRequest, res: Response) => {
     try {
-      const record = await medicalRecordService.createMedicalRecord(req.body);
+      const recordData = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        const doctor = await Doctor.findOne({ userId: req.userId }).select('_id');
+        if (!doctor) {
+          res.status(400).json({ success: false, message: 'Doctor profile not found' });
+          return;
+        }
+        if (!recordData.appointmentId) {
+          res.status(400).json({ success: false, message: 'Appointment is required for a medical record' });
+          return;
+        }
+        const appointment = await Appointment.findOne({
+          _id: recordData.appointmentId,
+          doctorId: doctor._id,
+        }).select('patientId');
+        if (!appointment) {
+          res.status(403).json({ success: false, message: 'Medical records can only be created for your appointments' });
+          return;
+        }
+        recordData.patientId = appointment.patientId;
+        recordData.doctorId = doctor._id;
+      }
+      const record = await medicalRecordService.createMedicalRecord(recordData);
       res.status(201).json({ success: true, data: { record } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });
@@ -97,7 +129,13 @@ export const medicalRecordController = {
         }
       }
 
-      const updatedRecord = await medicalRecordService.updateMedicalRecord(req.params.id, req.body);
+      const updates = { ...req.body };
+      if (req.user?.role === 'doctor') {
+        delete updates.patientId;
+        delete updates.doctorId;
+        delete updates.appointmentId;
+      }
+      const updatedRecord = await medicalRecordService.updateMedicalRecord(req.params.id, updates);
       res.json({ success: true, data: { record: updatedRecord } });
     } catch (error: any) {
       res.status(500).json({ success: false, message: error.message });

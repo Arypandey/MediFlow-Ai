@@ -24,7 +24,12 @@ export const appointmentService = {
   },
 
   getAppointmentById: async (id: string) => {
-    return Appointment.findById(id).populate('patientId').populate('doctorId');
+    return Appointment.findById(id)
+      .populate({
+        path: 'patientId',
+        populate: { path: 'userId', select: 'name email phone' },
+      })
+      .populate('doctorId');
   },
 
   createAppointment: async (data: any) => {

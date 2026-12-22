@@ -7,7 +7,21 @@ import { AuthRequest } from '../middleware/auth';
 
 export const register = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { name, email, password, phone, role } = req.body;
+    const {
+      name,
+      email,
+      password,
+      phone,
+      dateOfBirth,
+      gender,
+      bloodGroup,
+      address,
+      city,
+      state,
+      pincode,
+      emergencyContactName,
+      emergencyContactPhone,
+    } = req.body;
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -19,31 +33,29 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       name,
       email,
       password,
-      role: role || 'patient',
+      role: 'patient',
       phone,
     });
 
-    // Create the linked Patient profile so appointment booking and patient-owned
-    // routes work for newly registered patient accounts.
     try {
       await Patient.create({
         userId: user._id,
         patientId: `P${String(user._id).slice(-6).toUpperCase()}`,
-        dateOfBirth: new Date(),
-        gender: 'male',
-        bloodGroup: 'O+',
-        address: '',
-        city: '',
-        state: '',
-        pincode: '00000',
-        emergencyContactName: 'Not provided',
-        emergencyContactPhone: '0000000000',
+        dateOfBirth,
+        gender,
+        bloodGroup,
+        address,
+        city,
+        state,
+        pincode,
+        emergencyContactName,
+        emergencyContactPhone,
         medicalHistory: '',
         allergies: [],
       });
-    } catch (patientError: any) {
-      // Non-fatal: account is created even if profile seeding fails.
-      console.error('Patient profile creation failed:', patientError.message);
+    } catch (error) {
+      await User.findByIdAndDelete(user._id);
+      throw error;
     }
 
     const tokens = generateTokens(user._id.toString(), user.role);
@@ -131,18 +143,18 @@ export const forgotPassword = async (req: Request, res: Response): Promise<void>
 
     const user = await User.findOne({ email });
     if (!user) {
-      // Don't reveal whether the email exists
+
       res.json({ success: true, message: 'If an account exists for this email, a reset link has been sent' });
       return;
     }
 
     const resetToken = crypto.randomBytes(32).toString('hex');
     user.resetPasswordToken = resetToken;
-    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    user.resetPasswordExpires = new Date(Date.now() + 10 * 60 * 1000);
     await user.save();
 
-    // In production, send an email here. For now, return the token so the
-    // frontend demo/dev flow can complete without an SMTP server.
+
+
     res.json({
       success: true,
       message: 'Password reset link sent',

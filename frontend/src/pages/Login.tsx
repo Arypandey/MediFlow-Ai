@@ -48,10 +48,11 @@ export const Login: React.FC = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-primaryText mb-1">Email address</label>
+            <label htmlFor="email" className="block text-sm font-medium text-primaryText mb-1">Email address</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
+                id="email"
                 {...register('email')}
                 type="email"
                 placeholder="you@clinic.com"
@@ -63,11 +64,12 @@ export const Login: React.FC = () => {
 
           <div>
             <div className="flex justify-between mb-1">
-              <label className="block text-sm font-medium text-primaryText">Password</label>
+              <label htmlFor="password" className="block text-sm font-medium text-primaryText">Password</label>
             </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
+                id="password"
                 {...register('password')}
                 type={showPassword ? 'text' : 'password'}
                 placeholder="••••••••"
@@ -77,6 +79,7 @@ export const Login: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

@@ -9,7 +9,7 @@ import { NotFound } from './pages/NotFound';
 import { Unauthorized } from './pages/Unauthorized';
 import { useAuth, AuthProvider } from './hooks/useAuth';
 
-// Admin
+
 import { AdminDashboard } from './pages/admin/Dashboard';
 import { AdminDoctors } from './pages/admin/Doctors';
 import { AdminPatients } from './pages/admin/Patients';
@@ -20,7 +20,7 @@ import { AdminUsers } from './pages/admin/Users';
 import { AdminSettings } from './pages/admin/Settings';
 import { AdminProfile } from './pages/admin/Profile';
 
-// Doctor
+
 import { DoctorDashboard } from './pages/doctor/Dashboard';
 import { DoctorAppointments } from './pages/doctor/Appointments';
 import { DoctorPatients } from './pages/doctor/Patients';
@@ -32,7 +32,7 @@ import { DoctorSchedule } from './pages/doctor/Schedule';
 import { DoctorMessages } from './pages/doctor/Messages';
 import { DoctorAnalytics } from './pages/doctor/Analytics';
 
-// Patient
+
 import { PatientDashboard } from './pages/patient/Dashboard';
 import { PatientBook } from './pages/patient/Book';
 import { PatientAppointments } from './pages/patient/Appointments';
@@ -41,17 +41,18 @@ import { PatientPrescriptions } from './pages/patient/Prescriptions';
 import { PatientLabReports } from './pages/patient/LabReports';
 import { PatientProfile } from './pages/patient/Profile';
 
-// Receptionist
+
 import { ReceptionistDashboard } from './pages/receptionist/Dashboard';
 import { ReceptionistAppointments } from './pages/receptionist/Appointments';
 import { ReceptionistPatients } from './pages/receptionist/Patients';
 import { ReceptionistBilling } from './pages/receptionist/Billing';
 
-// Staff
+
 import { StaffDashboard } from './pages/staff/Dashboard';
 import { StaffUsers } from './pages/staff/Users';
 import { StaffDepartments } from './pages/staff/Departments';
 import { StaffBilling } from './pages/staff/Billing';
+import { ChatAssistantPage } from './pages/ChatAssistant';
 
 const RoleRedirect: React.FC = () => {
   const { user } = useAuth();
@@ -121,6 +122,7 @@ export const App: React.FC = () => (
           <Route path="/patient/prescriptions" element={<PatientPrescriptions />} />
           <Route path="/patient/lab-reports" element={<PatientLabReports />} />
           <Route path="/patient/profile" element={<PatientProfile />} />
+          <Route path="/patient/assistant" element={<ChatAssistantPage context="patient" />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['receptionist']}>
@@ -130,6 +132,7 @@ export const App: React.FC = () => (
           <Route path="/receptionist/appointments" element={<ReceptionistAppointments />} />
           <Route path="/receptionist/patients" element={<ReceptionistPatients />} />
           <Route path="/receptionist/billing" element={<ReceptionistBilling />} />
+          <Route path="/receptionist/assistant" element={<ChatAssistantPage context="receptionist" />} />
         </Route>
 
         <Route element={<ProtectedRoute roles={['staff']}>

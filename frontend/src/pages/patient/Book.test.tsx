@@ -71,6 +71,26 @@ describe('PatientBook', () => {
     expect(screen.getByRole('option', { name: '2:00 PM' })).toHaveValue('14:00');
   });
 
+  it('explains when the selected doctor has no configured appointment times', async () => {
+    const user = userEvent.setup();
+    vi.mocked(doctorApi.list).mockResolvedValue({
+      ...doctorsResponse,
+      data: {
+        ...doctorsResponse.data,
+        data: { items: [{ ...doctorsResponse.data.data.items[0], availableSlots: [] }] },
+      },
+    });
+
+    render(<PatientBook />);
+
+    await screen.findByRole('option', { name: 'Dr. Maya Rao' });
+    await act(async () => {
+      await user.selectOptions(screen.getByLabelText('Doctor'), 'doctor-id');
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('no appointment times configured');
+  });
+
   it('submits the booking fields without sending a client-supplied patient ID', async () => {
     const user = userEvent.setup();
     vi.mocked(doctorApi.list).mockResolvedValue(doctorsResponse);
@@ -91,6 +111,13 @@ describe('PatientBook', () => {
     fireEvent.change(screen.getByLabelText('Appointment Date'), { target: { value: '2030-02-01' } });
     fireEvent.change(screen.getByLabelText('Visit Time'), { target: { value: '09:00' } });
     await user.type(screen.getByLabelText('Reason for Visit'), 'Checkup');
+    fireEvent.change(screen.getByLabelText('Previous Medical History (optional)'), {
+      target: { value: 'Asthma treatment in 2024' },
+    });
+    fireEvent.change(screen.getByLabelText('Known Allergies (optional)'), {
+      target: { value: 'penicillin, peanuts' },
+    });
+    await user.selectOptions(screen.getByLabelText('Blood Group (optional)'), 'O+');
     await act(async () => {
       await user.click(screen.getByRole('button', { name: 'Book Appointment' }));
     });
@@ -101,6 +128,9 @@ describe('PatientBook', () => {
         appointmentDate: '2030-02-01',
         startTime: '09:00',
         reason: 'Checkup',
+        bloodGroup: 'O+',
+        medicalHistory: 'Asthma treatment in 2024',
+        allergies: 'penicillin, peanuts',
       });
     });
     await waitFor(() => {

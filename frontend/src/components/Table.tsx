@@ -30,8 +30,8 @@ export const Table = <T,>({
 
   const paddingMap = { compact: 'px-3 py-2', default: 'px-4 py-3', spacious: 'px-4 py-4' };
 
-// Backend populates references as objects (e.g. { patientId: 'P001', userId: { name } }).
-// Render a readable display value instead of "[object Object]".
+
+
 function formatCell(value: any): string {
   if (value == null) return '—';
   if (Array.isArray(value)) return value.join(', ');
@@ -39,13 +39,13 @@ function formatCell(value: any): string {
 
   const displayKeys = ['name', 'patientId', 'doctorId', 'appointmentId', 'userId', 'transactionId'];
 
-  // Prefer a direct string leaf (e.g. { name: 'John' }, { patientId: 'P001' }).
+
   for (const key of displayKeys) {
     if (typeof value[key] === 'string') return value[key];
   }
 
-  // Recurse one level into nested objects (e.g. a populated appointment whose
-  // patientId is itself { patientId: 'P001' }).
+
+
   for (const key of Object.keys(value)) {
     const child = value[key];
     if (child && typeof child === 'object' && !Array.isArray(child)) {

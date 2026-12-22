@@ -52,7 +52,7 @@ export const ForgotPassword: React.FC = () => {
     try {
       const res = await authApi.forgotPassword(data);
       setEmailSubmitted(true);
-      // In dev/demo the backend returns the reset token; move straight to reset stage.
+
       if (res.data.data?.resetToken) {
         setResetToken(res.data.data.resetToken as string);
         setStage('reset');
@@ -185,7 +185,7 @@ export const ForgotPassword: React.FC = () => {
     );
   }
 
-  // Email stage
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">

@@ -1,4 +1,5 @@
 import { Doctor } from '../models/Doctor';
+import { User } from '../models/User';
 
 export const doctorService = {
   listDoctors: async (filter: any = {}, page = 1, limit = 10, search = '') => {
@@ -36,7 +37,9 @@ export const doctorService = {
   },
 
   deleteDoctor: async (id: string) => {
-    return Doctor.findByIdAndDelete(id);
+    const doctor = await Doctor.findByIdAndDelete(id);
+    if (doctor) await User.findByIdAndDelete(doctor.userId);
+    return doctor;
   },
 };
 

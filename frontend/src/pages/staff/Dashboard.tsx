@@ -6,7 +6,7 @@ import { dashboardApi } from '../../api/services';
 
 interface StaffStats {
   totalUsers: number;
-  totalAppointments: number;
+  totalDepartments: number;
   pendingPayments: number;
 }
 
@@ -20,7 +20,7 @@ export const StaffDashboard: React.FC = () => {
       const data = response.data.data.stats;
       setStats({
         totalUsers: data.totalUsers ?? 0,
-        totalAppointments: data.totalAppointments ?? 0,
+        totalDepartments: data.totalDepartments ?? 0,
         pendingPayments: data.pendingPayments ?? 0,
       });
     } catch {
@@ -34,7 +34,7 @@ export const StaffDashboard: React.FC = () => {
     void loadStats();
   }, [loadStats]);
 
-  const s = stats || { totalUsers: 0, totalAppointments: 0, pendingPayments: 0 };
+  const s = stats || { totalUsers: 0, totalDepartments: 0, pendingPayments: 0 };
 
   return (
     <div className="space-y-6">
@@ -48,7 +48,7 @@ export const StaffDashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard title="Users" value={s.totalUsers} trend="up" variant="primary" href="/staff/users" />
-        <StatsCard title="Departments" value={s.totalAppointments} trend="neutral" variant="success" href="/staff/departments" />
+        <StatsCard title="Departments" value={s.totalDepartments} trend="neutral" variant="success" href="/staff/departments" />
         <StatsCard title="Pending Billing" value={s.pendingPayments} trend="warning" variant="warning" href="/staff/billing" />
       </div>
 
